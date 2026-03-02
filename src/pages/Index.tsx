@@ -1,12 +1,23 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import DashboardSidebar from "@/components/DashboardSidebar";
+import DashboardHeader from "@/components/DashboardHeader";
+import StatsGrid from "@/components/StatsGrid";
+import DashboardCharts from "@/components/DashboardCharts";
+import RecentLeads from "@/components/RecentLeads";
+import RecentProperties from "@/components/RecentProperties";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background font-body">
+      <DashboardSidebar />
+      <main className="mr-64 p-6 lg:p-8 transition-all duration-300">
+        <DashboardHeader />
+        <div className="space-y-6">
+          <StatsGrid />
+          <DashboardCharts />
+          <RecentLeads />
+          <RecentProperties />
+        </div>
+      </main>
     </div>
   );
 };
