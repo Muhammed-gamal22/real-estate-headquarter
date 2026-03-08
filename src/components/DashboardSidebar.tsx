@@ -4,20 +4,23 @@ import {
   ChevronLeft
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "لوحة التحكم", active: true },
-  { icon: Building2, label: "العقارات" },
-  { icon: FolderKanban, label: "المشاريع" },
-  { icon: Home, label: "الوحدات" },
-  { icon: Users, label: "العملاء المحتملين" },
-  { icon: UserCog, label: "المستخدمين" },
-  { icon: BarChart3, label: "التقارير" },
-  { icon: Settings, label: "الإعدادات" },
+  { icon: LayoutDashboard, label: "لوحة التحكم", path: "/" },
+  { icon: Building2, label: "العقارات", path: "/properties" },
+  { icon: FolderKanban, label: "المشاريع", path: "/projects" },
+  { icon: Home, label: "الوحدات", path: "/units" },
+  { icon: Users, label: "العملاء المحتملين", path: "/leads" },
+  { icon: UserCog, label: "المستخدمين", path: "/users" },
+  { icon: BarChart3, label: "التقارير", path: "/reports" },
+  { icon: Settings, label: "الإعدادات", path: "/settings" },
 ];
 
 const DashboardSidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <aside
@@ -27,7 +30,7 @@ const DashboardSidebar = () => {
     >
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-6 border-b border-sidebar-border">
-        <div className="w-10 h-10 rounded-xl stat-gradient-blue flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl stat-gradient-blue flex items-center justify-center shrink-0 cursor-pointer" onClick={() => navigate("/")}>
           <Building2 className="w-5 h-5 text-primary-foreground" />
         </div>
         {!collapsed && (
@@ -40,19 +43,23 @@ const DashboardSidebar = () => {
 
       {/* Menu */}
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-        {menuItems.map((item) => (
-          <button
-            key={item.label}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-              item.active
-                ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            }`}
-          >
-            <item.icon className="w-5 h-5 shrink-0" />
-            {!collapsed && <span>{item.label}</span>}
-          </button>
-        ))}
+        {menuItems.map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <button
+              key={item.label}
+              onClick={() => navigate(item.path)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              }`}
+            >
+              <item.icon className="w-5 h-5 shrink-0" />
+              {!collapsed && <span>{item.label}</span>}
+            </button>
+          );
+        })}
       </nav>
 
       {/* Collapse toggle */}
