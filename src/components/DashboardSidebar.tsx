@@ -7,14 +7,14 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "لوحة التحكم", path: "/" },
-  { icon: Building2, label: "العقارات", path: "/properties" },
-  { icon: FolderKanban, label: "المشاريع", path: "/projects" },
-  { icon: Home, label: "الوحدات", path: "/units" },
-  { icon: Users, label: "العملاء المحتملين", path: "/leads" },
-  { icon: UserCog, label: "المستخدمين", path: "/users" },
-  { icon: BarChart3, label: "التقارير", path: "/reports" },
-  { icon: Settings, label: "الإعدادات", path: "/settings" },
+  { icon: LayoutDashboard, label: "لوحة التحكم", path: "/admin" },
+  { icon: Building2, label: "العقارات", path: "/admin/properties" },
+  { icon: FolderKanban, label: "المشاريع", path: "/admin/projects" },
+  { icon: Home, label: "الوحدات", path: "/admin/units" },
+  { icon: Users, label: "العملاء المحتملين", path: "/admin/leads" },
+  { icon: UserCog, label: "المستخدمين", path: "/admin/users" },
+  { icon: BarChart3, label: "التقارير", path: "/admin/reports" },
+  { icon: Settings, label: "الإعدادات", path: "/admin/settings" },
 ];
 
 const DashboardSidebar = () => {
