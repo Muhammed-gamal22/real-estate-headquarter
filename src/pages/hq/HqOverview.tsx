@@ -1,0 +1,141 @@
+import { useNavigate } from "react-router-dom";
+import { useCompanies } from "@/contexts/CompaniesContext";
+import { useHq } from "@/contexts/HqContext";
+import HqShell from "@/components/hq/HqShell";
+import { Button } from "@/components/ui/button";
+import { Building2, CreditCard, DollarSign, LifeBuoy, TrendingUp, Users, ArrowUpRight, AlertCircle } from "lucide-react";
+import {
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
+  PieChart, Pie, Cell, Legend, BarChart, Bar,
+} from "recharts";
+
+const HqOverview = () => {
+  const navigate = useNavigate();
+  const { companies, data } = useCompanies();
+  const { invoices, tickets, plans } = useHq();
+
+  const mrr = invoices.filter(i => i.status === "مدفوعة").reduce((s, i) => s + i.amount, 0);
+  const overdue = invoices.filter(i => i.status === "متأخرة" || i.status === "معلقة").reduce((s, i) => s + i.amount, 0);
+  const activeSubs = companies.filter(c => c.subscriptionStatus === "نشط").length;
+  const trialing = companies.filter(c => c.subscriptionStatus === "تجريبى").length;
+  const openTickets = tickets.filter(t => t.status !== "مغلقة" && t.status !== "تم الحل").length;
+  const totals = companies.reduce((acc, c) => {
+    const d = data[c.id];
+    if (d) { acc.props += d.properties.length; acc.leads += d.leads.length; acc.users += d.users.length; }
+    return acc;
+  }, { props: 0, leads: 0, users: 0 });
+
+  const revenueTrend = [
+    { m: "نوفمبر", v: 2400 }, { m: "ديسمبر", v: 2900 }, { m: "يناير", v: 3100 },
+    { m: "فبراير", v: 3300 }, { m: "مارس", v: 3500 }, { m: "أبريل", v: mrr || 3700 },
+  ];
+
+  const planDist = plans.map(p => ({
+    name: p.name,
+    value: companies.filter(c => c.plan === p.name as any).length,
+  }));
+  const COLORS = ["hsl(215 80% 55%)", "hsl(30 85% 55%)", "hsl(280 60% 55%)"];
+
+  const stats = [
+    { label: "الإيرادات الشهرية (MRR)", value: `${mrr.toLocaleString()} ر.س`, icon: DollarSign, grad: "stat-gradient-green", change: "+12%" },
+    { label: "الشركات المشتركة", value: companies.length, icon: Building2, grad: "stat-gradient-blue", change: `${activeSubs} نشطة` },
+    { label: "اشتراكات تجريبية", value: trialing, icon: TrendingUp, grad: "stat-gradient-amber", change: "تحويل محتمل" },
+    { label: "تذاكر دعم مفتوحة", value: openTickets, icon: LifeBuoy, grad: "stat-gradient-purple", change: "تحتاج رد" },
+  ];
+
+  return (
+    <HqShell title="نظرة عامة على المنصة" subtitle="ملخص الأداء والإيرادات والتشغيل" action={
+      <Button onClick={() => navigate("/hq/companies")} className="gap-2"><Building2 className="w-4 h-4" />إدارة الشركات</Button>
+    }>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {stats.map(s => (
+          <div key={s.label} className="glass-card rounded-2xl p-5">
+            <div className="flex items-start justify-between mb-3">
+              <div className={`w-11 h-11 rounded-xl ${s.grad} flex items-center justify-center`}>
+                <s.icon className="w-5 h-5 text-primary-foreground" />
+              </div>
+              <span className="text-xs text-muted-foreground flex items-center gap-1"><ArrowUpRight className="w-3 h-3" />{s.change}</span>
+            </div>
+            <p className="text-sm text-muted-foreground">{s.label}</p>
+            <p className="text-2xl font-heading font-bold mt-1">{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        <div className="glass-card rounded-2xl p-5 lg:col-span-2">
+          <h3 className="font-heading font-semibold mb-4">تطور الإيرادات الشهرية</h3>
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={revenueTrend}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis dataKey="m" stroke="hsl(var(--muted-foreground))" />
+              <YAxis stroke="hsl(var(--muted-foreground))" />
+              <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+              <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 4 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="glass-card rounded-2xl p-5">
+          <h3 className="font-heading font-semibold mb-4">توزيع الباقات</h3>
+          <ResponsiveContainer width="100%" height={260}>
+            <PieChart>
+              <Pie data={planDist} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                {planDist.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+              </Pie>
+              <Legend />
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="glass-card rounded-2xl p-5 lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-heading font-semibold">آخر الشركات المنضمة</h3>
+            <Button variant="ghost" size="sm" onClick={() => navigate("/hq/companies")}>عرض الكل</Button>
+          </div>
+          <div className="space-y-2">
+            {[...companies].slice(-5).reverse().map(c => (
+              <div key={c.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{c.name.charAt(0)}</div>
+                  <div>
+                    <p className="text-sm font-medium">{c.name}</p>
+                    <p className="text-xs text-muted-foreground">{c.email}</p>
+                  </div>
+                </div>
+                <div className="text-left">
+                  <p className="text-xs text-muted-foreground">{c.createdAt}</p>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.plan}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="glass-card rounded-2xl p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <AlertCircle className="w-5 h-5 text-warning" />
+            <h3 className="font-heading font-semibold">تنبيهات تشغيلية</h3>
+          </div>
+          <ul className="space-y-3 text-sm">
+            <li className="p-3 rounded-lg bg-warning/10 border border-warning/20">
+              <p className="font-medium">فواتير متأخرة</p>
+              <p className="text-xs text-muted-foreground mt-1">إجمالى {overdue.toLocaleString()} ر.س تحتاج متابعة.</p>
+            </li>
+            <li className="p-3 rounded-lg bg-info/10 border border-info/20">
+              <p className="font-medium">{trialing} شركات فى تجربة</p>
+              <p className="text-xs text-muted-foreground mt-1">فرصة لتحويلهم إلى مشتركين.</p>
+            </li>
+            <li className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+              <p className="font-medium">{openTickets} تذكرة دعم</p>
+              <p className="text-xs text-muted-foreground mt-1">تنتظر الرد من فريق الدعم.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </HqShell>
+  );
+};
+
+export default HqOverview;

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Building2, ArrowLeft, Trash2, Edit, Users, Home, FolderKanban, CreditCard } from "lucide-react";
+import { Plus, Building2, ArrowLeft, Trash2, Edit, Users, Home, FolderKanban, CreditCard, Crown } from "lucide-react";
 import { toast } from "sonner";
 
 const PLANS: SubscriptionPlan[] = ["أساسى", "احترافى", "مؤسسى"];
@@ -81,7 +81,10 @@ const SuperAdmin = () => {
             <h1 className="text-3xl font-heading font-bold text-foreground">إدارة الشركات (Super Admin)</h1>
             <p className="text-muted-foreground mt-1">إدارة كل الشركات المشتركة فى المنصة</p>
           </div>
-          <Button onClick={startAdd} className="gap-2"><Plus className="w-4 h-4" />إضافة شركة</Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate("/hq")} className="gap-2"><Crown className="w-4 h-4" />المركز الرئيسى (HQ)</Button>
+            <Button onClick={startAdd} className="gap-2"><Plus className="w-4 h-4" />إضافة شركة</Button>
+          </div>
         </div>
 
         {/* Stats */}
