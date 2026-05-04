@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Building2, CreditCard, Package, LifeBuoy, Megaphone,
   Activity, Settings, ChevronLeft, Crown, LogOut,
 } from "lucide-react";
+import akar from "../../assets/akar.png";
 
 const items = [
   { icon: LayoutDashboard, label: "نظرة عامة", path: "" },
@@ -25,8 +26,9 @@ const HqSidebar = () => {
   return (
     <aside className={`fixed top-0 right-0 h-screen bg-sidebar text-sidebar-foreground flex flex-col transition-all duration-300 z-50 ${collapsed ? "w-20" : "w-64"}`}>
       <div className="flex items-center gap-3 px-5 py-6 border-b border-sidebar-border">
-        <div className="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shrink-0">
-          <Crown className="w-5 h-5 text-primary-foreground" />
+        <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+          {/* <Crown className="w-5 h-5 text-primary-foreground" /> */}
+          <img src={akar} alt="HQ Logo" className=" text-primary-foreground" />
         </div>
         {!collapsed && (
           <div className="min-w-0">

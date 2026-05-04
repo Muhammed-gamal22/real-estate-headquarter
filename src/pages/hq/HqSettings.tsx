@@ -53,11 +53,15 @@ const HqSettings = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between p-4 bg-muted/40 rounded-lg">
               <div><p className="font-medium text-sm">السماح بتسجيل شركات جديدة</p><p className="text-xs text-muted-foreground mt-0.5">إذا تم الإيقاف، لن يقبل النظام تسجيلات جديدة</p></div>
-              <Switch checked={form.allowSignups} onCheckedChange={(v) => setForm({ ...form, allowSignups: v })} />
+             <div dir="rtl">
+             <Switch checked={form.allowSignups} onCheckedChange={(v) => setForm({ ...form, allowSignups: v })} />
+             </div>
             </div>
             <div className="flex items-center justify-between p-4 bg-destructive/5 border border-destructive/20 rounded-lg">
               <div><p className="font-medium text-sm">وضع الصيانة</p><p className="text-xs text-muted-foreground mt-0.5">يوقف وصول كل الشركات مؤقتًا لأعمال الصيانة</p></div>
+              <div dir="rtl">
               <Switch checked={form.maintenanceMode} onCheckedChange={(v) => setForm({ ...form, maintenanceMode: v })} />
+              </div>
             </div>
           </div>
         </div>
