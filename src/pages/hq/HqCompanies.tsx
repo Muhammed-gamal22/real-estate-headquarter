@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCompanies, type Company, type SubscriptionPlan, type SubscriptionStatus } from "@/contexts/CompaniesContext";
 import { useHq } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Edit, ArrowLeft, Search, Power, PowerOff } from "lucide-react";
 import { toast } from "sonner";
+import HeaderCard from "@/components/HeaderCard";
+import NewCompany from "@/modals/NewCompany";
+import useModalStore from "@/store/modal-store";
 
 const PLANS: SubscriptionPlan[] = ["أساسى", "احترافى", "مؤسسى"];
 const STATUSES: SubscriptionStatus[] = ["نشط", "تجريبى", "منتهى"];
@@ -33,9 +35,10 @@ const empty = {
 
 const HqCompanies = () => {
   const navigate = useNavigate();
+ const {openModal} = useModalStore()
+ const [isEditing,setIsEditing] = useState(false)
   const { companies, data, addCompany, updateCompany, deleteCompany } = useCompanies();
   const { logActivity } = useHq();
-  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Company | null>(null);
   const [form, setForm] = useState(empty);
   const [q, setQ] = useState("");
@@ -49,7 +52,8 @@ const HqCompanies = () => {
     return true;
   }), [companies, q, planFilter, statusFilter]);
 
-  const startAdd = () => { setEditing(null); setForm(empty); setOpen(true); };
+  // const startAdd = () => { setEditing(null); setForm(empty);  };
+  
   const startEdit = (c: Company) => {
     setEditing(c);
     setForm({
@@ -57,7 +61,7 @@ const HqCompanies = () => {
       commercialRegister: c.commercialRegister, plan: c.plan,
       subscriptionStatus: c.subscriptionStatus, renewalDate: c.renewalDate,
     });
-    setOpen(true);
+    
   };
 
   const submit = () => {
@@ -71,7 +75,6 @@ const HqCompanies = () => {
       logActivity({ actor: "Super Admin", action: "أضاف شركة", target: form.name });
       toast.success("تم إضافة الشركة");
     }
-    setOpen(false);
   };
 
   const remove = (c: Company) => {
@@ -90,9 +93,13 @@ const HqCompanies = () => {
   };
 
   return (
-    <HqShell title="إدارة الشركات" subtitle={`${companies.length} شركة فى المنصة`} action={
-      <Button onClick={startAdd} className="gap-2"><Plus className="w-4 h-4" />إضافة شركة</Button>
-    }>
+    <>
+    <HeaderCard title="إدارة الشركات" subtitle={`${companies.length} شركة فى المنصة`} action={
+      <Button onClick={()=>{
+        setIsEditing(false)
+        openModal()
+      }} className="gap-2"><Plus className="w-4 h-4" />إضافة شركة</Button>
+    }/>
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-64">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -113,7 +120,6 @@ const HqCompanies = () => {
           </SelectContent>
         </Select>
       </div>
-
       <div className="glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -161,7 +167,13 @@ const HqCompanies = () => {
                         <button title="تفعيل/إيقاف" onClick={() => toggleStatus(c)} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
                           {c.subscriptionStatus === "نشط" ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
                         </button>
-                        <button title="تعديل" onClick={() => startEdit(c)} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground"><Edit className="w-4 h-4" /></button>
+                        <button title="تعديل" onClick={() => {
+                          openModal()
+                          setIsEditing(true)
+                        }} 
+                        className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+                          <Edit className="w-4 h-4" />
+                          </button>
                         <button title="حذف" onClick={() => remove(c)} className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     </td>
@@ -176,38 +188,8 @@ const HqCompanies = () => {
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir="rtl" className="max-w-2xl">
-          <DialogHeader><DialogTitle>{editing ? "تعديل بيانات الشركة" : "إضافة شركة جديدة"}</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>اسم الشركة *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <div className="space-y-2"><Label>البريد الإلكترونى *</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-            <div className="space-y-2"><Label>الهاتف</Label><Input dir="ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-            <div className="space-y-2"><Label>السجل التجارى</Label><Input dir="ltr" value={form.commercialRegister} onChange={(e) => setForm({ ...form, commercialRegister: e.target.value })} /></div>
-            <div className="space-y-2 md:col-span-2"><Label>العنوان</Label><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
-            <div className="space-y-2">
-              <Label>الباقة</Label>
-              <Select value={form.plan} onValueChange={(v) => setForm({ ...form, plan: v as SubscriptionPlan })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{PLANS.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>حالة الاشتراك</Label>
-              <Select value={form.subscriptionStatus} onValueChange={(v) => setForm({ ...form, subscriptionStatus: v as SubscriptionStatus })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2 md:col-span-2"><Label>تاريخ التجديد</Label><Input type="date" value={form.renewalDate} onChange={(e) => setForm({ ...form, renewalDate: e.target.value })} /></div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>إلغاء</Button>
-            <Button onClick={submit}>{editing ? "حفظ" : "إضافة"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </HqShell>
+     <NewCompany editing={isEditing}/>
+      </>
   );
 };
 

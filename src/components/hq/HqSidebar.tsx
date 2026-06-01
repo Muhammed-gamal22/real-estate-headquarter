@@ -32,8 +32,8 @@ const HqSidebar = () => {
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <h1 className="font-heading font-bold text-base text-sidebar-primary-foreground truncate">المركز الرئيسى</h1>
-            <p className="text-xs text-sidebar-muted">Headquarters Console</p>
+            <h1 className="font-heading font-bold text-base text-sidebar-primary-foreground truncate">عقارى</h1>
+            <p className="text-xs text-sidebar-muted">Real Estate Console</p>
           </div>
         )}
       </div>

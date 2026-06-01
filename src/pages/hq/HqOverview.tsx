@@ -1,13 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useCompanies } from "@/contexts/CompaniesContext";
 import { useHq } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
-import { Building2, CreditCard, DollarSign, LifeBuoy, TrendingUp, Users, ArrowUpRight, AlertCircle } from "lucide-react";
+import { Building2, DollarSign, LifeBuoy, TrendingUp, ArrowUpRight, AlertCircle } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell, Legend, BarChart, Bar,
+  PieChart, Pie, Cell, Legend,
 } from "recharts";
+import HeaderCard from "@/components/HeaderCard";
 
 const HqOverview = () => {
   const navigate = useNavigate();
@@ -44,9 +44,10 @@ const HqOverview = () => {
   ];
 
   return (
-    <HqShell title="نظرة عامة على المنصة" subtitle="ملخص الأداء والإيرادات والتشغيل" action={
+    <>
+    <HeaderCard title="نظرة عامة على المنصة" subtitle="ملخص الأداء والإيرادات والتشغيل" action={
       <Button onClick={() => navigate("/hq/companies")} className="gap-2"><Building2 className="w-4 h-4" />إدارة الشركات</Button>
-    }>
+    }/>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map(s => (
           <div key={s.label} className="glass-card rounded-2xl p-5">
@@ -134,7 +135,7 @@ const HqOverview = () => {
           </ul>
         </div>
       </div>
-    </HqShell>
+    </>
   );
 };
 

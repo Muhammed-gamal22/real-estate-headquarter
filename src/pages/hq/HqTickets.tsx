@@ -1,15 +1,15 @@
 import { useState, useMemo } from "react";
 import { useCompanies } from "@/contexts/CompaniesContext";
 import { useHq, type Ticket } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LifeBuoy, MessageSquare } from "lucide-react";
+import { LifeBuoy, MessageSquare, Send } from "lucide-react";
 import { toast } from "sonner";
+import HeaderCard from "@/components/HeaderCard";
 
 const PRIORITIES: Ticket["priority"][] = ["منخفض", "متوسط", "عالى", "حرج"];
 const STATUSES: Ticket["status"][] = ["مفتوحة", "قيد المعالجة", "تم الحل", "مغلقة"];
@@ -58,7 +58,10 @@ const HqTickets = () => {
   };
 
   return (
-    <HqShell title="الدعم الفنى" subtitle="إدارة تذاكر الشركات والرد عليها">
+    <>
+    <HeaderCard title="الدعم الفنى" subtitle="إدارة تذاكر الشركات والرد عليها" action={
+      <Button onClick={reply_} className="gap-2"><Send className="w-4 h-4" />إرسال الرد</Button>
+    }/>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
         <div className="glass-card rounded-2xl p-5 flex items-center justify-between">
           <div><p className="text-sm text-muted-foreground">مفتوحة</p><p className="text-2xl font-bold mt-1">{counts.open}</p></div>
@@ -134,7 +137,7 @@ const HqTickets = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </HqShell>
+    </>
   );
 };
 

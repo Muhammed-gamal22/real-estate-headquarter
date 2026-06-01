@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useHq, type Announcement, hqUid, hqToday } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Plus, Megaphone, Edit, Trash2, Info, CheckCircle2, AlertTriangle, AlertOctagon } from "lucide-react";
 import { toast } from "sonner";
+import HeaderCard from "@/components/HeaderCard";
 
 const LEVELS = ["info", "success", "warning", "critical"] as const;
 const AUDIENCES: Announcement["audience"][] = ["الكل", "أساسى", "احترافى", "مؤسسى"];
@@ -40,9 +40,10 @@ const HqAnnouncements = () => {
   };
 
   return (
-    <HqShell title="إعلانات المنصة" subtitle="نشر إعلانات للشركات حسب الباقة" action={
+    <>
+    <HeaderCard title="إعلانات المنصة" subtitle="نشر إعلانات للشركات حسب الباقة" action={
       <Button onClick={startAdd} className="gap-2"><Plus className="w-4 h-4" />إعلان جديد</Button>
-    }>
+    }/>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {announcements.map(a => {
           const meta = levelMeta[a.level];
@@ -100,7 +101,7 @@ const HqAnnouncements = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </HqShell>
+    </>
   );
 };
 

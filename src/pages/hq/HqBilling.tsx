@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useCompanies } from "@/contexts/CompaniesContext";
 import { useHq, type Invoice } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
+import HeaderCard from "@/components/HeaderCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,9 +61,10 @@ const HqBilling = () => {
   };
 
   return (
-    <HqShell title="الاشتراكات والفواتير" subtitle="إصدار وتتبع الفواتير وحالات الدفع" action={
+    <>
+    <HeaderCard title="الاشتراكات والفواتير" subtitle="إصدار وتتبع الفواتير وحالات الدفع" action={
       <Button onClick={() => setOpen(true)} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
-    }>
+    }/>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
         {[
           { label: "إجمالى المدفوع", value: totals.paid, grad: "stat-gradient-green" },
@@ -185,7 +186,7 @@ const HqBilling = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </HqShell>
+    </>
   );
 };
 

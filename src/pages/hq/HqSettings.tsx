@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useHq } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Save, Settings as SettingsIcon, ShieldAlert, Mail, Phone, Globe } from "lucide-react";
 import { toast } from "sonner";
+import HeaderCard from "@/components/HeaderCard";
 
 const HqSettings = () => {
   const { settings, updateSettings } = useHq();
@@ -15,9 +15,10 @@ const HqSettings = () => {
   const save = () => { updateSettings(form); toast.success("تم حفظ الإعدادات"); };
 
   return (
-    <HqShell title="إعدادات المنصة" subtitle="التحكم العام فى منصة SaaS" action={
+    <>
+    <HeaderCard title="إعدادات المنصة" subtitle="التحكم العام فى منصة SaaS" action={
       <Button onClick={save} className="gap-2"><Save className="w-4 h-4" />حفظ</Button>
-    }>
+    }/>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-5">
@@ -66,7 +67,7 @@ const HqSettings = () => {
           </div>
         </div>
       </div>
-    </HqShell>
+    </>
   );
 };
 

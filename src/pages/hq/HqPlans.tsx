@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useHq, type Plan, hqUid } from "@/contexts/HqContext";
-import HqShell from "@/components/hq/HqShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Plus, Edit, Trash2, Check, Star } from "lucide-react";
 import { toast } from "sonner";
+import HeaderCard from "@/components/HeaderCard";
 
 const empty: Plan = { id: "", name: "", priceMonthly: 0, maxProperties: 0, maxUsers: 0, features: [] };
 
@@ -28,9 +28,10 @@ const HqPlans = () => {
   };
 
   return (
-    <HqShell title="إدارة الباقات" subtitle="تخصيص باقات الاشتراك والمزايا" action={
+    <>
+    <HeaderCard title="إدارة الباقات" subtitle="تخصيص باقات الاشتراك والمزايا" action={
       <Button onClick={startAdd} className="gap-2"><Plus className="w-4 h-4" />باقة جديدة</Button>
-    }>
+    }/>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {plans.map(p => (
           <div key={p.id} className={`glass-card rounded-2xl p-6 relative ${p.popular ? "ring-2 ring-primary" : ""}`}>
@@ -87,7 +88,7 @@ const HqPlans = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </HqShell>
+    </>
   );
 };
 

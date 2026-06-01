@@ -46,7 +46,6 @@ const SelectBox = (props:Props) => {
                     >
                         <SelectTrigger className="border-primary border gap-2 text-primary rounded-2xl p-2">
                         <SelectValue placeholder={props.placeholder}/>
-                            
                         </SelectTrigger>
 
                         <SelectContent className="border-primary font-medium gap-2 bg-white shadow-lg text-primary rounded-2xl w-[300px] p-1">

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useHq } from "@/contexts/HqContext";
 import { useCompanies } from "@/contexts/CompaniesContext";
-import HqShell from "@/components/hq/HqShell";
 import { Input } from "@/components/ui/input";
 import { Activity, Search } from "lucide-react";
+import HeaderCard from "@/components/HeaderCard";
 
 const HqActivity = () => {
   const { activity } = useHq();
@@ -17,7 +17,8 @@ const HqActivity = () => {
   }), [activity, q, companies]);
 
   return (
-    <HqShell title="سجل النشاط" subtitle="تتبع كل العمليات التى تمت على المنصة">
+    <>
+    <HeaderCard title="سجل النشاط" subtitle="تتبع كل العمليات التى تمت على المنصة"/>
       <div className="glass-card rounded-2xl p-4 mb-5">
         <div className="relative">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -44,7 +45,7 @@ const HqActivity = () => {
           {filtered.length === 0 && <p className="text-center text-muted-foreground py-10">لا توجد عمليات</p>}
         </div>
       </div>
-    </HqShell>
+    </>
   );
 };
 

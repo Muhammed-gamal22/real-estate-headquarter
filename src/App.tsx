@@ -17,6 +17,7 @@ import HqSettings from "./pages/hq/HqSettings";
 
 
 import NotFound from "./pages/NotFound";
+import PagesLayoutWrapper from "./Layouts/PagesLayoutWrapper";
 
 const queryClient = new QueryClient();
 
@@ -29,15 +30,17 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              <Route path="/hq" element={<HqOverview />} />
-              <Route path="/hq/companies" element={<HqCompanies />} />
-              <Route path="/hq/billing" element={<HqBilling />} />
-              <Route path="/hq/plans" element={<HqPlans />} />
-              <Route path="/hq/tickets" element={<HqTickets />} />
-              <Route path="/hq/announcements" element={<HqAnnouncements />} />
-              <Route path="/hq/activity" element={<HqActivity />} />
-              <Route path="/hq/settings" element={<HqSettings />} />
-              <Route path="*" element={<NotFound />} />
+            <Route path="/hq/*" element={<PagesLayoutWrapper />}>
+                  <Route index element={<HqOverview />} />
+                  <Route path="companies" element={<HqCompanies />} />
+                  <Route path="billing" element={<HqBilling />} />
+                  <Route path="plans" element={<HqPlans />} />
+                  <Route path="tickets" element={<HqTickets />} />
+                  <Route path="announcements" element={<HqAnnouncements />} />
+                  <Route path="activity" element={<HqActivity />} />
+                  <Route path="settings" element={<HqSettings />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
             </Routes>
           </BrowserRouter>
         </TooltipProvider>
