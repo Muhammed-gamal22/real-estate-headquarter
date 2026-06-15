@@ -13,25 +13,35 @@ exports.getLatestCompany = async (req,res,next)=>{
 }
 exports.getCompanies= async (req,res)=>{
     const queryObj = {...req.query};
+    let totalPages=0;
     const excludeFields = ["page","limit"];
     excludeFields.forEach((el) => delete queryObj[el]);
     const page =req.query.page * 1 || 1;
     const limit = req.query.limit * 1 || 100;
-    const skip = (page -1 ) * limit;
-     let companies = await Company.find(queryObj).skip(skip).limit(limit).select("-__v")
+    const skip = (page - 1 ) * limit;
+    if (queryObj.name) {
+      queryObj.name = {
+        $regex: queryObj.name,
+        $options: "i",
+      };
+    }
+     let companies = await Company.find(queryObj).
+     skip(skip).limit(limit).select("-__v")
      
-     
+    
      if(req.query.page){
-        const allCompanies = await Company.countDocuments();
+        const allCompanies = await Company.countDocuments(queryObj);
+        totalPages = Math.ceil(allCompanies / limit);
         if(skip>=allCompanies){
             return res.status(404).json({message:"No companies found"})
         }
      }
-     
+
      try {
         res.status(200).json({
             data:{
-                companies
+                companies,
+                totalPages,
             }
         })
      } catch (error) {
@@ -46,17 +56,17 @@ exports.getCompanyPackages = (req,res)=>{
         {
           id: 1,
           label: "أساسى",
-          value:1 
+          value:"1"
         },
         {
           id: 2,
           label: "إحترافى",
-          value: 2
+          value: "2"
         },
         {
           id: 2,
           label: "مؤسسى",
-          value: 3
+          value: "3"
         }
         
       ];
@@ -77,17 +87,17 @@ exports.getCompanyStatus = (req,res)=>{
         {
             id:1,
             label:"نشط",
-            value:1,
+            value:"1",
         },
         {
             id:2,
             label:"تجريبى",
-            value:2,
+            value:"2",
         },
         {
             id:3,
             label:"منتهى",
-            value:3,
+            value:"3",
         }
     ]
     res.status(200).json({

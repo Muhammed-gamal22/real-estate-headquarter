@@ -1,100 +1,178 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCompanies, type Company, type SubscriptionPlan, type SubscriptionStatus } from "@/contexts/CompaniesContext";
 import { useHq } from "@/contexts/HqContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit, ArrowLeft, Search, Power, PowerOff } from "lucide-react";
+import { Edit, Loader, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import NewCompany from "@/modals/NewCompany";
 import useModalStore from "@/store/modal-store";
+import CustomTable from "@/customs/CustomTable";
+import { ColumnDef } from "@tanstack/react-table";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { deleteData, getData } from "@/services/services";
+import { useCompanyStatusStore } from "@/store/services/company-status-store";
+import { useCompanyPackageStore } from "@/store/services/company-package-store";
 
-const PLANS: SubscriptionPlan[] = ["أساسى", "احترافى", "مؤسسى"];
-const STATUSES: SubscriptionStatus[] = ["نشط", "تجريبى", "منتهى"];
-
-const planColor: Record<SubscriptionPlan, string> = {
-  "أساسى": "bg-muted text-foreground border-border",
-  "احترافى": "bg-info/10 text-info border-info/20",
-  "مؤسسى": "bg-accent/10 text-accent border-accent/20",
-};
-const statusColor: Record<SubscriptionStatus, string> = {
-  "نشط": "bg-success/10 text-success border-success/20",
-  "تجريبى": "bg-warning/10 text-warning border-warning/20",
-  "منتهى": "bg-destructive/10 text-destructive border-destructive/20",
+type User = {
+  _id: string;
+  name: string;
+  email: string;
 };
 
-const empty = {
-  name: "", email: "", phone: "", address: "", commercialRegister: "",
-  plan: "احترافى" as SubscriptionPlan, subscriptionStatus: "تجريبى" as SubscriptionStatus,
-  renewalDate: new Date().toISOString().slice(0, 10),
-};
+// const PLANS: SubscriptionPlan[] = ["أساسى", "احترافى", "مؤسسى"];
+// const STATUSES: SubscriptionStatus[] = ["نشط", "تجريبى", "منتهى"];
+
+// const planColor: Record<SubscriptionPlan, string> = {
+//   "أساسى": "bg-muted text-foreground border-border",
+//   "احترافى": "bg-info/10 text-info border-info/20",
+//   "مؤسسى": "bg-accent/10 text-accent border-accent/20",
+// };
+// const statusColor: Record<SubscriptionStatus, string> = {
+//   "نشط": "bg-success/10 text-success border-success/20",
+//   "تجريبى": "bg-warning/10 text-warning border-warning/20",
+//   "منتهى": "bg-destructive/10 text-destructive border-destructive/20",
+// };
+
+// const empty = {
+//   name: "", email: "", phone: "", address: "", commercialRegister: "",
+//   plan: "احترافى" as SubscriptionPlan, subscriptionStatus: "تجريبى" as SubscriptionStatus,
+//   renewalDate: new Date().toISOString().slice(0, 10),
+// };
+
+
 
 const HqCompanies = () => {
-  const navigate = useNavigate();
- const {openModal} = useModalStore()
- const [isEditing,setIsEditing] = useState(false)
-  const { companies, data, addCompany, updateCompany, deleteCompany } = useCompanies();
-  const { logActivity } = useHq();
-  const [editing, setEditing] = useState<Company | null>(null);
-  const [form, setForm] = useState(empty);
+  const {openModal,} = useModalStore()
+  const [pageIndex,setPageIndex] = useState(0)
+  const [isEditing,setIsEditing] = useState(false)
   const [q, setQ] = useState("");
   const [planFilter, setPlanFilter] = useState<string>("all");
+  const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const {data:{data:{companies=[],totalPages} = {}} = {},error,isPending} = 
+  useQuery({
+    queryKey:["companies",pageIndex,q,statusFilter,planFilter],
+    queryFn:()=>getData("/companies",{
+      ...(q && { name: q }),
+      ...(statusFilter !== "all" && { status: statusFilter }),
+      ...(planFilter !== "all" && { package: planFilter }),
+      page:pageIndex + 1,
+      limit:10,
+    })
+  })
+  const {setStatusData}=  useCompanyStatusStore() 
+  const {setPackageData} = useCompanyPackageStore()
 
-  const filtered = useMemo(() => companies.filter(c => {
-    if (q && !c.name.includes(q) && !c.email.includes(q)) return false;
-    if (planFilter !== "all" && c.plan !== planFilter) return false;
-    if (statusFilter !== "all" && c.subscriptionStatus !== statusFilter) return false;
-    return true;
-  }), [companies, q, planFilter, statusFilter]);
+  const {data:{data:{status=[]}={}}={}} =useQuery({
+    queryKey:["status"],
+    queryFn:()=>getData("/status")
+  })
 
-  // const startAdd = () => { setEditing(null); setForm(empty);  };
   
-  const startEdit = (c: Company) => {
-    setEditing(c);
-    setForm({
-      name: c.name, email: c.email, phone: c.phone, address: c.address,
-      commercialRegister: c.commercialRegister, plan: c.plan,
-      subscriptionStatus: c.subscriptionStatus, renewalDate: c.renewalDate,
-    });
-    
-  };
 
-  const submit = () => {
-    if (!form.name.trim() || !form.email.trim()) { toast.error("الاسم والبريد مطلوبان"); return; }
-    if (editing) {
-      updateCompany(editing.id, form);
-      logActivity({ actor: "Super Admin", action: "حدّث شركة", target: form.name, companyId: editing.id });
-      toast.success("تم تحديث الشركة");
-    } else {
-      addCompany(form);
-      logActivity({ actor: "Super Admin", action: "أضاف شركة", target: form.name });
-      toast.success("تم إضافة الشركة");
+  const {data:{data:{packages=[]}={}}={}} =useQuery({
+    queryKey:["packages"],
+    queryFn:()=>getData("/packages")
+  })
+
+  const {mutate:deleteCompany} = useMutation({
+    mutationFn:(id:string)=>deleteData(`/companies/${id}`),
+    onSuccess:()=>{
+      queryClient.invalidateQueries({queryKey:["companies"]})
     }
-  };
+  })
 
-  const remove = (c: Company) => {
-    if (confirm(`حذف ${c.name} وكل بياناتها؟`)) {
-      deleteCompany(c.id);
-      logActivity({ actor: "Super Admin", action: "حذف شركة", target: c.name });
-      toast.success("تم الحذف");
-    }
-  };
+  
+const columns: ColumnDef<any>[] = [
+  {
+    accessorKey: "name",
+    header: "الشركة",
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-2">
+        <div className="text-[19px]">{row.original.name}</div>
+        <div className="text-[16px] text-[#cecece]">{row.original.phone}</div>
+      </div>
+    ),
+  },
 
-  const toggleStatus = (c: Company) => {
-    const next: SubscriptionStatus = c.subscriptionStatus === "نشط" ? "منتهى" : "نشط";
-    updateCompany(c.id, { subscriptionStatus: next });
-    logActivity({ actor: "Super Admin", action: next === "نشط" ? "فعّل اشتراك" : "علّق اشتراك", target: c.name, companyId: c.id });
-    toast.success("تم التحديث");
-  };
+  {
+    accessorKey: "email",
+    header: "البريد الالكتروني",
+  },
+  {
+    accessorKey: "address",
+    header: "العنوان",
+  },
+  {
+    accessorKey: "package_name",
+    header: "الباقة",
+  },
+  {
+    accessorKey: "status_name",
+    header: "الحالة",
+  },
+  {
+    accessorKey: "renewal_date",
+    header: "التجديد",
+    cell:({row})=>(
+      <div>{new Date(row.original.renewal_date).toLocaleDateString()}</div>
+    )
+  },
+  {
+    accessorKey: "company_info",
+    header: "البيانات",
+    cell:({row})=>(      
+    <div className="flex gap-1.5 text-[10px] text-muted-foreground">
+      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.company_info.akar_number} عقار</span>
+      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.company_info.client_number} عميل</span>
+    </div>
+
+    )
+  },{
+    accessorKey: "action",
+    header: "إجراء",
+    cell: ({ row }) => (
+      <div className="flex gap-2">
+         <button onClick={() => {
+          openModal()
+          setIsEditing(true)
+         }} title="تعديل" 
+         className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+            <Edit className="w-4 h-4" />
+        </button>
+        <button title="حذف" 
+        onClick={async () => {
+         await deleteCompany(row.original.id)
+        }} 
+        className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center">
+          <Trash2 className="w-4 h-4" />
+        </button>
+
+      </div>
+    ),
+  },
+ 
+];
+
+
+useEffect(()=>{
+  if(!status) return
+  setStatusData(status)
+},[status])
+useEffect(()=>{
+  if(!packages) return
+  setPackageData(packages)
+},[packages])
+  
 
   return (
     <>
-    <HeaderCard title="إدارة الشركات" subtitle={`${companies.length} شركة فى المنصة`} action={
+    <HeaderCard title="إدارة الشركات" subtitle={`${totalPages * companies.length} شركة فى المنصة`} action={
       <Button onClick={()=>{
         setIsEditing(false)
         openModal()
@@ -103,26 +181,44 @@ const HqCompanies = () => {
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-64">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو البريد" className="pr-10" />
+          <Input 
+          value={q} 
+          onChange={(e) => setQ(e.target.value)} 
+          placeholder="بحث بالاسم أو البريد" 
+          className="pr-10" />
         </div>
         <Select value={planFilter} onValueChange={setPlanFilter}>
           <SelectTrigger className="w-40"><SelectValue placeholder="الباقة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الباقات</SelectItem>
-            {PLANS.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+            {packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-40"><SelectValue placeholder="الحالة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الحالات</SelectItem>
-            {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            {status.map(s => <SelectItem  key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
+      {isPending ? 
+       <div className="flex justify-center items-center">
+        <Loader />
+       </div>
+      : 
       <div className="glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <CustomTable 
+          columns={columns} 
+          data={companies} 
+          onPageChange={(page)=>{
+            setPageIndex(page)
+          }} 
+          pageSize={10} 
+          totalPages={totalPages} 
+          pageIndex={pageIndex} />
+          {/* <table className="w-full text-sm">
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>
                 <th className="text-right p-3 font-medium">الشركة</th>
@@ -184,9 +280,9 @@ const HqCompanies = () => {
                 <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">لا توجد نتائج</td></tr>
               )}
             </tbody>
-          </table>
+          </table> */}
         </div>
-      </div>
+      </div>}
 
      <NewCompany editing={isEditing}/>
       </>

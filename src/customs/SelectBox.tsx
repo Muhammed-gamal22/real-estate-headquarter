@@ -10,8 +10,9 @@ import { Controller, FieldPath, useFormContext } from "react-hook-form";
 
 
 type Option = {
-    value: string;
+    value:  string;
     label: string;
+    id?:number;
   };
   
   type Props = {

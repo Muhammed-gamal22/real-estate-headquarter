@@ -8,37 +8,50 @@ import useModalStore from "@/store/modal-store";
 import { useCompanies } from "@/contexts/CompaniesContext";
 import CustomInput from "@/customs/Input";
 import { FormProvider, useForm } from "react-hook-form";
-import { CompanyFormProps } from "@/types";
+import { CompanyFormProps, companyStatus } from "@/types";
 import SelectBox from "@/customs/SelectBox";
+import { useMutation } from "@tanstack/react-query";
+import {postData} from "@/services/services"
+import { useCompanyStatusStore } from "@/store/services/company-status-store";
+import { useCompanyPackageStore } from "@/store/services/company-package-store";
 interface NewCompanyProps{
     editing?:boolean;
 }
 const NewCompany = ({editing}:NewCompanyProps)=>{
     const isOpen = useModalStore((state)=>state.isOpen);
     const closeModal = useModalStore((state)=>state.closeModal);
+    const {statusData} =useCompanyStatusStore()
+    const {packageData} =useCompanyPackageStore()
+    const {mutate:postCompany} = useMutation({
+      mutationFn:(data:CompanyFormProps)=>postData("/companies",data)
+    }) 
     const form = useForm<CompanyFormProps>({
       mode:"onChange",
       defaultValues:{
-        company_name:"",
+        name:"",
         email:"",
         phone:"",
         address:"",
-        plan:"احترافى",
-        subscription_status:"تجريبى",
+        package:"1",
+        status:"1",
         renewal_date:new Date().toISOString().slice(0, 10),
+        company_info:{
+          akar_number:0,
+          client_number:0
+        }
       }
     });
-    const onSubmit = ()=>{
-      
+    const onSubmit =  async(data:CompanyFormProps)=>{
+      await postCompany(data)
     }  
     return <ModalLayout className="max-w-[40%]" open={isOpen} onOpenChange={closeModal}>
-            <FormProvider {...form}>
+          <FormProvider {...form}>
            <form onSubmit={form.handleSubmit(onSubmit)}>
            <DialogHeader className="mb-4">
             <DialogTitle className="text-right">{editing ? "تعديل بيانات الشركة" : "إضافة شركة جديدة"}</DialogTitle>
           </DialogHeader>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <CustomInput rules={{required:"اسم الشركة مطلوب"}} placeholder="اسم الشركة" name="company_name" />
+            <CustomInput rules={{required:"اسم الشركة مطلوب"}} placeholder="اسم الشركة" name="name" />
             <CustomInput rules={{required:"البريد الإلكترونى مطلوب"}} placeholder="البريد الإلكترونى" name="email" />
             <CustomInput rules={{required:"الهاتف مطلوب"}} placeholder="الهاتف" name="phone" />
             <CustomInput rules={{required:"العنوان مطلوب"}} placeholder="العنوان" name="address" />
@@ -47,26 +60,15 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
             <SelectBox 
               rules={{required:"الباقة مطلوب"}}
               placeholder="الباقة" 
-              name="plan" options={[{
-              label:"احترافى",
-              value:"احترافى"
-            },{
-              label:"عادى",
-              value:"عادى"
-            }]} />
+              name="package" options={packageData} />
             </div>
             <div className="flex flex-col gap-4">
             <Label>اختر حالة الاشتراك</Label>
             <SelectBox 
             rules={{required:"حالة الاشتراك مطلوب"}}
             placeholder="حالة الاشتراك" 
-            name="subscription_status" options={[{
-              label:"تجريبى",
-              value:"تجريبى"
-            },{
-              label:"متاح",
-              value:"متاح"
-            }]} />
+            name="status" 
+            options={statusData} />
             </div>
             <div dir="rtl" className="space-y-2 col-span-2">
               <CustomInput rules={{required:"تاريخ التجديد مطلوب"}} placeholder="تاريخ التجديد" name="renewal_date" type="date" />

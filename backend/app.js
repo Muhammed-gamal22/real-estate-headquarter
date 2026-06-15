@@ -4,7 +4,14 @@ const AppError = require('./utils/appError');
 const invoiceRouter = require("./routes/invoiceRouter")
 const globalAppError =  require("./controller/errorController")
 const app = express();
+const cors = require("cors");
 app.use(express.json());
+app.use(
+    cors({
+      origin: "http://localhost:8080",
+      credentials: true,
+    })
+  );
 app.use("/invoices",invoiceRouter)
 app.use("/companies",companyRouter);
 app.use("/packages",companyPackagesRouter)

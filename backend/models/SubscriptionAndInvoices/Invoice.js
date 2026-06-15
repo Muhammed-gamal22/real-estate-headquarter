@@ -7,8 +7,12 @@ const InvoiceSchema = new mongoose.Schema({
     due_date:{type:String,required:true},
     status:{type:Number,requied:true}
 },{
-    toJSON:true,
-    toObject:true
+    toJSON:{
+        virtuals:true
+    },
+    toObject:{
+        virtuals:true
+    }
 })
 InvoiceSchema.virtual("status_name").get(function(){
     if(this.status === 1) return "مدفوعة"

@@ -14,12 +14,26 @@ export interface ModalStoreProps {
     closeModal: () => void;
 }
 export interface CompanyFormProps {
-    company_name: string;
+    name: string;
     email: string;
     phone: string;
     address: string;
-    commercial_register: string;
-    plan: string;
-    subscription_status: string;
+    package: string;
+    status: string;
     renewal_date: string;
+    company_info:{
+        akar_number:number;
+        client_number:number
+    }
 }
+export interface companyStatus{
+    id:number;
+    label:string ;
+    value:string;
+}
+export interface CompanyPackage{
+    id:number;
+    label:string ;
+    value:string;
+}
+
