@@ -20,6 +20,14 @@ export const postData = async (url:string,data:Object)=>{
     console.log(error)
   }
 }
+export const patchData = async (url:string,data:Object)=>{
+  try{
+    const response = await api.patch(url,data)
+    return response.data
+  }catch(error){
+    console.log(error)
+  }
+}
 export const  deleteData = async(url:string)=>{
   try{
     const response = await api.delete(url)

@@ -9,7 +9,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign } from "lucide-react";
 import { toast } from "sonner";
-
+import CustomTable from "@/customs/CustomTable";
+import { ColumnDef } from "@tanstack/react-table";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { getData, patchData, deleteData } from "@/services/services";
+import SelectBox from "@/customs/SelectBox";
 const STATUSES: Invoice["status"][] = ["مدفوعة", "معلقة", "متأخرة", "ملغاة"];
 const statusColor: Record<Invoice["status"], string> = {
   "مدفوعة": "bg-success/10 text-success border-success/20",
@@ -19,53 +23,116 @@ const statusColor: Record<Invoice["status"], string> = {
 };
 
 const HqBilling = () => {
-  const { companies } = useCompanies();
-  const { invoices, plans, addInvoice, updateInvoice, deleteInvoice, logActivity } = useHq();
   const [open, setOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
-  const [form, setForm] = useState({
-    companyId: companies[0]?.id ?? "",
-    plan: plans[0]?.name ?? "",
-    amount: 0,
-    issueDate: new Date().toISOString().slice(0, 10),
-    dueDate: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-    status: "معلقة" as Invoice["status"],
-  });
+  const [pageIndex,setPageIndex] = useState(0)
+  const queryClient = useQueryClient()
+  
+  const {data:{data:{invoices=[],totalPages} = {}} = {},error,isPending} = useQuery({
+      queryKey:["invoices",companyFilter,statusFilter,pageIndex],
+      queryFn:() => getData("invoices",{  
+        ...(companyFilter !== "all" && { company_name: companyFilter }),
+        ...(statusFilter !== "all" && { status: statusFilter }),
+        page:pageIndex + 1,limit:10})
+    })
+   const {mutate:markAsPaid} = useMutation <{id:string,updateData:any},Error, {id:string,updateData:any}>({
+    mutationFn:({id,updateData}) => patchData(`invoices/${id}`,updateData) ,
+    onSuccess:()=>{
+      queryClient.invalidateQueries({queryKey:["invoices"]})
+    }
+   })
+  const {mutate:deleteInvoice} = useMutation({
+    mutationFn:(id:string) => deleteData(`invoices/${id}`) ,
+    onSuccess:()=>{
+      queryClient.invalidateQueries({queryKey:["invoices"]})
+    }
+   })
 
-  const companyName = (id: string) => companies.find(c => c.id === id)?.name ?? "—";
-  const filtered = useMemo(() => invoices.filter(i => {
-    if (statusFilter !== "all" && i.status !== statusFilter) return false;
-    if (companyFilter !== "all" && i.companyId !== companyFilter) return false;
-    return true;
-  }), [invoices, statusFilter, companyFilter]);
+   const {data:{data:{result:companies=[]} = {}} = {}} = useQuery({
+    queryKey:["invoices/get-companies"],
+    queryFn:() => getData("invoices/get-companies")
+   })
 
-  const totals = useMemo(() => ({
-    paid: invoices.filter(i => i.status === "مدفوعة").reduce((s, i) => s + i.amount, 0),
-    pending: invoices.filter(i => i.status === "معلقة").reduce((s, i) => s + i.amount, 0),
-    overdue: invoices.filter(i => i.status === "متأخرة").reduce((s, i) => s + i.amount, 0),
-  }), [invoices]);
+   console.log(companies)
+  const columns: ColumnDef<any>[] = [
+    {
+      accessorKey: "invoice_id",
+      header: "رقم الفاتورة",
+    },
+    {
+      accessorKey: "company_name",
+      header: "اسم الشركة",
+    },
+    {
+      accessorKey: "package",
+      header: "الباقة",
+    },
+    {
+      accessorKey: "amount",
+      header: "المبلغ",
+    },
+    {
+      accessorKey: "status",
+      header: "الحالة",
+    },
+    {
+      accessorKey: "issue_date",
+      header: "تاريخ الإصدار",
+    },
+    {
+      accessorKey: "due_date",
+      header: "تاريخ الاستحقاق",
+    },
+    {
+      accessorKey: "actions",
+      header: "الإجراءات",
+      cell:({row})=>{
+        const i = row.original;
+        return (
+        <div className="flex gap-1">
+           {i.status !== "مدفوعة" && (
+            <button onClick={async ()=>{
+              await markAsPaid({id:i._id,updateData:{status: "مدفوعة"}})
+            }} title="تسجيل دفع" className="w-8 h-8 rounded-lg hover:bg-success/10 text-success flex items-center justify-center">
+              <CheckCircle className="w-4 h-4" />
+              </button>
+          )}
+            {i.status !== "ملغاة" && (
+            <button onClick={async ()=>{
+              await markAsPaid({id:i._id,updateData:{status: "ملغاة"}})
+            }} title="إلغاء" className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+              <XCircle className="w-4 h-4" />
+              </button>
+            )}
+          <button onClick={async ()=>{
+            await deleteInvoice(i._id)
+          }} title="حذف" className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center">
+            <Trash2 className="w-4 h-4" />
+            </button>
+        </div>
+      )
+      }
+    }
+   
+  ];
+  
 
+
+
+  
   const submit = () => {
-    if (!form.companyId || form.amount <= 0) { toast.error("اختر شركة وأدخل قيمة صحيحة"); return; }
-    addInvoice(form);
-    logActivity({ actor: "Super Admin", action: "أصدر فاتورة", target: `${companyName(form.companyId)} - ${form.amount} ر.س`, companyId: form.companyId });
-    toast.success("تم إنشاء الفاتورة");
-    setOpen(false);
+
   };
 
-  const markPaid = (i: Invoice) => {
-    updateInvoice(i.id, { status: "مدفوعة", paidDate: new Date().toISOString().slice(0, 10) });
-    logActivity({ actor: "Super Admin", action: "سجّل دفع فاتورة", target: i.id, companyId: i.companyId });
-    toast.success("تم تسجيل الدفع");
-  };
+;
 
   return (
     <>
     <HeaderCard title="الاشتراكات والفواتير" subtitle="إصدار وتتبع الفواتير وحالات الدفع" action={
       <Button onClick={() => setOpen(true)} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
     }/>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+      {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
         {[
           { label: "إجمالى المدفوع", value: totals.paid, grad: "stat-gradient-green" },
           { label: "فواتير معلقة", value: totals.pending, grad: "stat-gradient-amber" },
@@ -83,14 +150,20 @@ const HqBilling = () => {
             </div>
           </div>
         ))}
-      </div>
+      </div> */}
 
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3">
+        {/* <SelectBox
+          options={companies.map(c => ({ label: c, value: c }))}
+          name="company"
+          placeholder="الشركة"
+          rules={{ required: "الشركة مطلوبة" }}
+        /> */}
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
           <SelectTrigger className="w-56"><SelectValue placeholder="الشركة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الشركات</SelectItem>
-            {companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+            {companies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -101,8 +174,18 @@ const HqBilling = () => {
           </SelectContent>
         </Select>
       </div>
+      <CustomTable 
+      data={invoices} 
+      columns={columns as any} 
+      onPageChange={(page)=>{
+        setPageIndex(page)
+      }} 
+      pageSize={10} 
+      totalPages={totalPages} 
+      pageIndex={pageIndex}
+     />
 
-      <div className="glass-card rounded-2xl overflow-hidden">
+      {/* <div className="glass-card rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground">
             <tr>
@@ -144,9 +227,9 @@ const HqBilling = () => {
             )}
           </tbody>
         </table>
-      </div>
+      </div> */}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      {/* <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent dir="rtl">
           <DialogHeader><DialogTitle>إنشاء فاتورة جديدة</DialogTitle></DialogHeader>
           <div className="space-y-4">
@@ -185,7 +268,7 @@ const HqBilling = () => {
             <Button onClick={submit}>إصدار</Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 };

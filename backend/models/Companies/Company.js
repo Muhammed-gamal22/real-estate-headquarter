@@ -8,11 +8,9 @@ const CompanySchema = new mongoose.Schema({
     logo:{type:String,select:false},
     package:{type:String,required:true},
     status:{type:String,required:true},
-    renewal_date:{type:Date,default:Date.now},
-    company_info:{
-        akar_number:{type:Number,required:true},
-        client_number:{type:Number,required:true}
-    },
+    renewal_date:{type:String,required:true},
+    akar_number:{type:String,required:true},
+    client_number:{type:String,required:true}
 },{
     toJSON:{
         virtuals:true

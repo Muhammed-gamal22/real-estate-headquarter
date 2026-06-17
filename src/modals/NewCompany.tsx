@@ -10,7 +10,7 @@ import CustomInput from "@/customs/Input";
 import { FormProvider, useForm } from "react-hook-form";
 import { CompanyFormProps, companyStatus } from "@/types";
 import SelectBox from "@/customs/SelectBox";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {postData} from "@/services/services"
 import { useCompanyStatusStore } from "@/store/services/company-status-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
@@ -21,9 +21,14 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
     const isOpen = useModalStore((state)=>state.isOpen);
     const closeModal = useModalStore((state)=>state.closeModal);
     const {statusData} =useCompanyStatusStore()
+    const queryClient = useQueryClient()
     const {packageData} =useCompanyPackageStore()
     const {mutate:postCompany} = useMutation({
-      mutationFn:(data:CompanyFormProps)=>postData("/companies",data)
+      mutationFn:(data:CompanyFormProps)=>postData("/companies",data),
+      onSuccess:()=>{
+        closeModal()
+        queryClient.invalidateQueries({queryKey:["companies"]})
+      }
     }) 
     const form = useForm<CompanyFormProps>({
       mode:"onChange",
@@ -34,11 +39,9 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
         address:"",
         package:"1",
         status:"1",
-        renewal_date:new Date().toISOString().slice(0, 10),
-        company_info:{
-          akar_number:0,
-          client_number:0
-        }
+        renewal_date:"",
+        akar_number:"",
+        client_number:""
       }
     });
     const onSubmit =  async(data:CompanyFormProps)=>{
@@ -55,8 +58,10 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
             <CustomInput rules={{required:"البريد الإلكترونى مطلوب"}} placeholder="البريد الإلكترونى" name="email" />
             <CustomInput rules={{required:"الهاتف مطلوب"}} placeholder="الهاتف" name="phone" />
             <CustomInput rules={{required:"العنوان مطلوب"}} placeholder="العنوان" name="address" />
+            <CustomInput rules={{required:"عدد العقارات مطلوب"}} placeholder="عدد العقارات" name="akar_number" />
+            <CustomInput rules={{required:"عدد العملاء مطلوب"}} placeholder="عدد العملاء" name="client_number" />
             <div className="flex flex-col gap-4">
-              <Label>اختر الباقة المناسبة</Label>
+            <Label>اختر الباقة المناسبة</Label>
             <SelectBox 
               rules={{required:"الباقة مطلوب"}}
               placeholder="الباقة" 

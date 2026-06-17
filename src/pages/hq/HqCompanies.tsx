@@ -67,18 +67,18 @@ const HqCompanies = () => {
   })
   const {setStatusData}=  useCompanyStatusStore() 
   const {setPackageData} = useCompanyPackageStore()
+    const { data: statusRes } = useQuery({
+      queryKey: ["status"],
+      queryFn: () => getData("/status")
+    });
 
-  const {data:{data:{status=[]}={}}={}} =useQuery({
-    queryKey:["status"],
-    queryFn:()=>getData("/status")
-  })
+    const { data: packagesRes } = useQuery({
+      queryKey: ["packages"],
+      queryFn: () => getData("/packages")
+    });
 
-  
-
-  const {data:{data:{packages=[]}={}}={}} =useQuery({
-    queryKey:["packages"],
-    queryFn:()=>getData("/packages")
-  })
+    const status = statusRes?.data?.status ?? [];
+    const packages = packagesRes?.data?.packages ?? [];
 
   const {mutate:deleteCompany} = useMutation({
     mutationFn:(id:string)=>deleteData(`/companies/${id}`),
@@ -128,8 +128,8 @@ const columns: ColumnDef<any>[] = [
     header: "البيانات",
     cell:({row})=>(      
     <div className="flex gap-1.5 text-[10px] text-muted-foreground">
-      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.company_info.akar_number} عقار</span>
-      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.company_info.client_number} عميل</span>
+      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.akar_number} عقار</span>
+      <span className="bg-muted px-1.5 py-0.5 rounded">{row.original.client_number} عميل</span>
     </div>
 
     )
