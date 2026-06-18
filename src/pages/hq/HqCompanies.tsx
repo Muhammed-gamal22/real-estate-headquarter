@@ -52,7 +52,8 @@ const HqCompanies = () => {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const {packageData} = useCompanyPackageStore()
-  const {data:{data:{companies=[],totalPages} = {}} = {},error,isPending} = 
+  const [companyId,setCompanyId] = useState<string>("")
+  const {data:companyRes = {},error,isPending} = 
   useQuery({
     queryKey:["companies",pageIndex,q,statusFilter,planFilter],
     queryFn:()=>getData("/companies",{
@@ -63,17 +64,14 @@ const HqCompanies = () => {
       limit:10,
     })
   })
+  const companies = companyRes?.data?.companies ?? [];
+  const totalPages = companyRes?.data?.totalPages ?? 0;
   const {setStatusData}=  useCompanyStatusStore() 
     const { data: statusRes } = useQuery({
       queryKey: ["status"],
       queryFn: () => getData("/status")
     });
-
-    
-
-    const status = statusRes?.data?.status ?? [];
-    
-
+  const status = statusRes?.data?.status ?? [];
   const {mutate:deleteCompany} = useMutation({
     mutationFn:(id:string)=>deleteData(`/companies/${id}`),
     onSuccess:()=>{
@@ -81,7 +79,6 @@ const HqCompanies = () => {
     }
   })
 
-  
 const columns: ColumnDef<any>[] = [
   {
     accessorKey: "name",
@@ -133,6 +130,7 @@ const columns: ColumnDef<any>[] = [
     cell: ({ row }) => (
       <div className="flex gap-2">
          <button onClick={() => {
+          setCompanyId(row.original.id)
           openModal()
           setIsEditing(true)
          }} title="تعديل" 
@@ -157,6 +155,7 @@ useEffect(()=>{
   setStatusData(status)
   }
 },[status])
+
 
   return (
     <>
@@ -272,7 +271,7 @@ useEffect(()=>{
         </div>
       </div>}
 
-     <NewCompany editing={isEditing}/>
+     <NewCompany companyId={companyId} editing={isEditing}/>
       </>
   );
 };

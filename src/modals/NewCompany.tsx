@@ -1,28 +1,34 @@
 import { DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import ModalLayout from "@/Layouts/ModalLayout";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import useModalStore from "@/store/modal-store";
-import { useCompanies } from "@/contexts/CompaniesContext";
 import CustomInput from "@/customs/Input";
 import { FormProvider, useForm } from "react-hook-form";
 import { CompanyFormProps, companyStatus } from "@/types";
 import SelectBox from "@/customs/SelectBox";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {postData} from "@/services/services"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {getData, patchData, postData, putData} from "@/services/services"
 import { useCompanyStatusStore } from "@/store/services/company-status-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
+import { useEffect } from "react";
 interface NewCompanyProps{
     editing?:boolean;
+    companyId?:string;
 }
-const NewCompany = ({editing}:NewCompanyProps)=>{
+const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
     const isOpen = useModalStore((state)=>state.isOpen);
     const closeModal = useModalStore((state)=>state.closeModal);
     const {statusData} =useCompanyStatusStore()
     const queryClient = useQueryClient()
     const {packageData} =useCompanyPackageStore()
+    const {data:companyRes} = useQuery({
+      enabled:editing || !!companyId,
+      queryKey:["companies",companyId],
+      queryFn:()=>getData(`/companies/${companyId}`)
+    })
+    const company = companyRes?.data?.company
+
     const {mutate:postCompany} = useMutation({
       mutationFn:(data:CompanyFormProps)=>postData("/companies",data),
       onSuccess:()=>{
@@ -30,6 +36,14 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
         queryClient.invalidateQueries({queryKey:["companies"]})
       }
     }) 
+    const {mutate:editCompany} = useMutation({
+      mutationFn:(data:CompanyFormProps)=>patchData(`/companies/${companyId}`,data),
+      onSuccess:()=>{
+        closeModal()
+        queryClient.invalidateQueries({queryKey:["companies"]})
+      }
+    })
+
     const form = useForm<CompanyFormProps>({
       mode:"onChange",
       defaultValues:{
@@ -45,8 +59,39 @@ const NewCompany = ({editing}:NewCompanyProps)=>{
       }
     });
     const onSubmit =  async(data:CompanyFormProps)=>{
-      await postCompany(data)
+      if(editing){
+        await editCompany(data)
+      }else{
+        await postCompany(data)
+      }
     }  
+    useEffect(()=>{
+      if(editing){
+        form.reset({
+          name: company?.name || "",
+          email: company?.email || "",
+          phone: company?.phone || "",
+          address: company?.address || "",
+          package: company?.package || "1",
+          status: company?.status || "1",
+          renewal_date: company?.renewal_date || "",
+          akar_number: company?.akar_number || "",
+          client_number: company?.client_number || ""
+        })
+      }else{
+        form.reset({
+          name:"",
+          email:"",
+          phone:"",
+          address:"",
+          package:"1",
+          status:"1",
+          renewal_date:"",
+          akar_number:"",
+          client_number:""
+        })
+      }
+    },[editing,company])
     return <ModalLayout className="max-w-[40%]" open={isOpen} onOpenChange={closeModal}>
           <FormProvider {...form}>
            <form onSubmit={form.handleSubmit(onSubmit)}>

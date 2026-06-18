@@ -28,7 +28,8 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-            <Route path="/hq/*" element={<PagesLayoutWrapper />}>
+            <Route path="/hq/*" 
+            element={<PagesLayoutWrapper />}>
                   <Route index element={<HqOverview />} />
                   <Route path="companies" element={
                     <PackagesDataLayout>

@@ -1,4 +1,4 @@
-import { CompanyPackage, companyStatus } from "@/types";
+import { CompanyFormProps, CompanyPackage, companyStatus } from "@/types";
 export interface CompanyStatusStoreProps{
     statusData:companyStatus[];
     setStatusData:(state:companyStatus[])=>void;
@@ -8,11 +8,15 @@ export interface CompanyPackageStoreProps{
     setPackageData:(state:CompanyPackage[])=>void;
 }
 
-export interface Company{
+export interface Companines{
     companies:string[];
     setCompanies:(state:string[])=>void;
 }
 export interface InvoiceStatusStoreProps{
     statusData:string[];
     setStatusData:(state:string[])=>void;
+}
+export interface CompaniesDataStoreProps{
+    companiesData:CompanyFormProps[];
+    setCompaniesData:(state:CompanyFormProps[])=>void;
 }

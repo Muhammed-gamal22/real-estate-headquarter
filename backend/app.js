@@ -3,6 +3,7 @@ const {companyRouter,companyPackagesRouter,companyStatusRouter} = require('./rou
 const AppError = require('./utils/appError');
 const invoiceRouter = require("./routes/invoiceRouter")
 const globalAppError =  require("./controller/errorController")
+const packagesRouter = require("./routes/Packages/packagesRouter")
 const app = express();
 const cors = require("cors");
 app.use(express.json());
@@ -17,7 +18,8 @@ app.use("/invoices",invoiceRouter)
 app.use("/companies",companyRouter);
 app.use("/packages",companyPackagesRouter)
 app.use("/status",companyStatusRouter)
-app.use((req,res,next)=>{
+app.use("/all-packages",packagesRouter)
+app.use((req,next)=>{
 next(new AppError(`can't find ${req.originalUrl} on this server`,404));
 })
 app.use(globalAppError)

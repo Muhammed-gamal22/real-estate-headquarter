@@ -25,7 +25,7 @@ export interface CompanyFormProps {
     status: string;
     renewal_date: string;
     akar_number:string;
-     client_number:string
+    client_number:string
 }
 export interface companyStatus{
     id:number;

@@ -138,18 +138,17 @@ exports.deleteCompany = async (req,res)=>{
          res.status(400).json({message:error})
      }
 }
-exports.updateStatus = async (req,res)=>{
+exports.updateCompany =  catchAsync(async (req,res)=>{
     const company = await Company.findByIdAndUpdate(req.params.id,req.body,{
         new:true,
         runValidators:true
     })
- try{
     res.status(200).json({
         data:{
             company
         }
     })
- }catch(error){
-   res.status(400).json(error.message)
- }
-}
+})
+
+
+
