@@ -10,8 +10,11 @@ export interface PagesLayoutWrapperProps extends HeaderCardProps {
 
 export interface ModalStoreProps {
     isOpen: boolean;
+    isInvoiceModalOpen: boolean;
     openModal: () => void;
+    openNewInvoice: () => void;
     closeModal: () => void;
+    closeInvoiceModal: () => void;
 }
 export interface CompanyFormProps {
     name: string;
@@ -21,10 +24,8 @@ export interface CompanyFormProps {
     package: string;
     status: string;
     renewal_date: string;
-    company_info:{
-        akar_number:string;
-        client_number:string
-    }
+    akar_number:string;
+     client_number:string
 }
 export interface companyStatus{
     id:number;

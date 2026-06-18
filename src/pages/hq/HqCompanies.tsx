@@ -43,9 +43,6 @@ type User = {
 //   plan: "احترافى" as SubscriptionPlan, subscriptionStatus: "تجريبى" as SubscriptionStatus,
 //   renewalDate: new Date().toISOString().slice(0, 10),
 // };
-
-
-
 const HqCompanies = () => {
   const {openModal,} = useModalStore()
   const [pageIndex,setPageIndex] = useState(0)
@@ -54,6 +51,7 @@ const HqCompanies = () => {
   const [planFilter, setPlanFilter] = useState<string>("all");
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const {packageData} = useCompanyPackageStore()
   const {data:{data:{companies=[],totalPages} = {}} = {},error,isPending} = 
   useQuery({
     queryKey:["companies",pageIndex,q,statusFilter,planFilter],
@@ -66,19 +64,15 @@ const HqCompanies = () => {
     })
   })
   const {setStatusData}=  useCompanyStatusStore() 
-  const {setPackageData} = useCompanyPackageStore()
     const { data: statusRes } = useQuery({
       queryKey: ["status"],
       queryFn: () => getData("/status")
     });
 
-    const { data: packagesRes } = useQuery({
-      queryKey: ["packages"],
-      queryFn: () => getData("/packages")
-    });
+    
 
     const status = statusRes?.data?.status ?? [];
-    const packages = packagesRes?.data?.packages ?? [];
+    
 
   const {mutate:deleteCompany} = useMutation({
     mutationFn:(id:string)=>deleteData(`/companies/${id}`),
@@ -158,17 +152,11 @@ const columns: ColumnDef<any>[] = [
   },
  
 ];
-
-
 useEffect(()=>{
-  if(!status) return
+  if(status?.length  > 0) {
   setStatusData(status)
+  }
 },[status])
-useEffect(()=>{
-  if(!packages) return
-  setPackageData(packages)
-},[packages])
-  
 
   return (
     <>
@@ -191,7 +179,7 @@ useEffect(()=>{
           <SelectTrigger className="w-40"><SelectValue placeholder="الباقة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الباقات</SelectItem>
-            {packages.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+            {packageData.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>

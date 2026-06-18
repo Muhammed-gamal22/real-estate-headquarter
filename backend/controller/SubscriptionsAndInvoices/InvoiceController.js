@@ -2,7 +2,15 @@ const Invoice = require("../../models/SubscriptionAndInvoices/Invoice");
 const catchAsync = require("../../utils/catchAsync");
 
 exports.addInvoice = catchAsync(async (req,res)=>{
- const invoice = await Invoice.create(req.body)
+ const invoice = await Invoice.create({
+  invoice_id: "INV-" + (await Invoice.countDocuments()),
+  company_name: req.body.company_name,
+  package: req.body.package,
+  amount: req.body.amount,
+  issue_date: req.body.issue_date,
+  due_date: req.body.due_date,
+  status: req.body.status
+ })
   res.status(200).json({
     stauts:"success",
     data:{

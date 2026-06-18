@@ -6,5 +6,13 @@ export interface CompanyStatusStoreProps{
 export interface CompanyPackageStoreProps{
     packageData:CompanyPackage[];
     setPackageData:(state:CompanyPackage[])=>void;
+}
 
+export interface Company{
+    companies:string[];
+    setCompanies:(state:string[])=>void;
+}
+export interface InvoiceStatusStoreProps{
+    statusData:string[];
+    setStatusData:(state:string[])=>void;
 }

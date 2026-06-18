@@ -1,6 +1,4 @@
 import HqSidebar from "../components/hq/HqSidebar";
-import HeaderCard from "../components/HeaderCard";
-import { PagesLayoutWrapperProps } from "@/types";
 import { Outlet } from "react-router-dom";
 
 const PagesLayoutWrapper = () => {

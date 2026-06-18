@@ -1,10 +1,7 @@
-import { useState, useMemo } from "react";
-import { useCompanies } from "@/contexts/CompaniesContext";
+import { useState, useMemo, useEffect } from "react";
 import { useHq, type Invoice } from "@/contexts/HqContext";
 import HeaderCard from "@/components/HeaderCard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign } from "lucide-react";
@@ -14,7 +11,11 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { getData, patchData, deleteData } from "@/services/services";
 import SelectBox from "@/customs/SelectBox";
-const STATUSES: Invoice["status"][] = ["مدفوعة", "معلقة", "متأخرة", "ملغاة"];
+import NewInvoice from "@/modals/NewInvoice";
+import { useCompanyStore } from "@/store/services/companies-store";
+import useModalStore from "@/store/modal-store";
+import { useCompanyPackageStore } from "@/store/services/company-package-store";
+import { useInvoiceStatusStore } from "@/store/services/invoice-status-store";
 const statusColor: Record<Invoice["status"], string> = {
   "مدفوعة": "bg-success/10 text-success border-success/20",
   "معلقة": "bg-warning/10 text-warning border-warning/20",
@@ -23,12 +24,14 @@ const statusColor: Record<Invoice["status"], string> = {
 };
 
 const HqBilling = () => {
-  const [open, setOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [pageIndex,setPageIndex] = useState(0)
   const queryClient = useQueryClient()
-  
+  const {setCompanies} = useCompanyStore()
+  const {setStatusData} = useInvoiceStatusStore()
+  const {openNewInvoice} = useModalStore()
+
   const {data:{data:{invoices=[],totalPages} = {}} = {},error,isPending} = useQuery({
       queryKey:["invoices",companyFilter,statusFilter,pageIndex],
       queryFn:() => getData("invoices",{  
@@ -49,12 +52,30 @@ const HqBilling = () => {
     }
    })
 
-   const {data:{data:{result:companies=[]} = {}} = {}} = useQuery({
+   const {data:dataRes} = useQuery({
     queryKey:["invoices/get-companies"],
     queryFn:() => getData("invoices/get-companies")
    })
 
-   console.log(companies)
+  const {data:statusRes} = useQuery({
+    queryKey:["invoices/get-invoice-status"],
+    queryFn:() => getData("invoices/get-invoice-status")
+  })
+  const companies = dataRes?.data?.result || []
+  const status = statusRes?.data?.status || []
+
+   useEffect(()=>{
+    if(companies.length > 0){
+      setCompanies(companies)
+    }
+   },[companies])
+   console.log(statusRes)
+   useEffect(()=>{
+    if(status.length > 0){
+      setStatusData(status)
+    }
+   },[status])
+
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "invoice_id",
@@ -114,23 +135,12 @@ const HqBilling = () => {
       )
       }
     }
-   
   ];
-  
-
-
-
-  
-  const submit = () => {
-
-  };
-
-;
 
   return (
     <>
     <HeaderCard title="الاشتراكات والفواتير" subtitle="إصدار وتتبع الفواتير وحالات الدفع" action={
-      <Button onClick={() => setOpen(true)} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
+      <Button onClick={openNewInvoice} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
     }/>
       {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
         {[
@@ -170,7 +180,7 @@ const HqBilling = () => {
           <SelectTrigger className="w-40"><SelectValue placeholder="الحالة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الحالات</SelectItem>
-            {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            {status.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -228,47 +238,7 @@ const HqBilling = () => {
           </tbody>
         </table>
       </div> */}
-
-      {/* <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir="rtl">
-          <DialogHeader><DialogTitle>إنشاء فاتورة جديدة</DialogTitle></DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>الشركة</Label>
-              <Select value={form.companyId} onValueChange={(v) => setForm({ ...form, companyId: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label>الباقة</Label>
-                <Select value={form.plan} onValueChange={(v) => {
-                  const p = plans.find(x => x.name === v);
-                  setForm({ ...form, plan: v, amount: p?.priceMonthly ?? form.amount });
-                }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{plans.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2"><Label>القيمة (ر.س)</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: +e.target.value })} /></div>
-              <div className="space-y-2"><Label>تاريخ الإصدار</Label><Input type="date" value={form.issueDate} onChange={(e) => setForm({ ...form, issueDate: e.target.value })} /></div>
-              <div className="space-y-2"><Label>تاريخ الاستحقاق</Label><Input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
-            </div>
-            <div className="space-y-2">
-              <Label>الحالة</Label>
-              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v as Invoice["status"] })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>إلغاء</Button>
-            <Button onClick={submit}>إصدار</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog> */}
+         <NewInvoice/>
     </>
   );
 };
