@@ -1,3 +1,4 @@
+const Company = require("../../models/Companies/Company");
 const Invoice = require("../../models/SubscriptionAndInvoices/Invoice");
 const catchAsync = require("../../utils/catchAsync");
 
@@ -74,7 +75,7 @@ exports.getInvoiceStatus = catchAsync(async (req,res)=>{
   })
 })
 exports.getInvoiceStatics = catchAsync(async (req,res)=>{
-   const invoiceStatics=await Invoice.aggregate(
+   const [stats]=await Invoice.aggregate(
     [
       
       {
@@ -83,17 +84,18 @@ exports.getInvoiceStatics = catchAsync(async (req,res)=>{
           totalPrice: {
             $sum: {
               $cond: [
-                { $ne: ["$status", 4] },
-                "$package_value",
+                { $ne: ["$status", "ملغاة"] },
+                "$amount",
                 0
               ]
             }
           },
+          
           pending_bills: {
             $sum: {
               $cond: [
-                { $eq: ["$status", 2] },
-                "$package_value",
+                { $eq: ["$status", "معلقة"] },
+                "$amount",
                 0
               ]
             }
@@ -101,8 +103,8 @@ exports.getInvoiceStatics = catchAsync(async (req,res)=>{
           overdue_bills:{
             $sum: {
               $cond: [
-                { $eq: ["$status", 3] },
-                "$package_value",
+                { $eq: ["$status", "متأخرة"] },
+                "$amount",
                 0
               ]
             }
@@ -111,6 +113,20 @@ exports.getInvoiceStatics = catchAsync(async (req,res)=>{
       }
    ]
   )
+  const invoiceStatics = [
+    {
+      name: "إجمالي المبالغ",
+      value: stats?.totalPrice || 0
+    },
+    {
+      name: "المبالغ المعلقة",
+      value: stats?.pending_bills || 0
+    },
+    {
+      name: "المبالغ المتأخرة",
+      value: stats?.overdue_bills || 0
+    }
+  ];
    res.status(200).json({
     stauts:"success",
     data:{
@@ -121,12 +137,12 @@ exports.getInvoiceStatics = catchAsync(async (req,res)=>{
 
 
 exports.getCompanies = catchAsync(async (req,res)=>{
-    const result = await Invoice.aggregate([
+    const result = await Company.aggregate([
   {
     $group: {
       _id: null,
       names: {
-        $push: "$company_name"
+        $push: "$name"
       }
     }
   }

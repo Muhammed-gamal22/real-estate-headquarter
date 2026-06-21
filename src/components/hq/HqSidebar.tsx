@@ -11,10 +11,10 @@ const items = [
   { icon: Building2, label: "الشركات", path: "/companies" },
   { icon: CreditCard, label: "الاشتراكات والفواتير", path: "/billing" },
   { icon: Package, label: "إدارة الباقات", path: "/plans" },
-  { icon: LifeBuoy, label: "الدعم الفنى", path: "/tickets" },
+  // { icon: LifeBuoy, label: "الدعم الفنى", path: "/tickets" },
   { icon: Megaphone, label: "الإعلانات", path: "/announcements" },
-  { icon: Activity, label: "سجل النشاط", path: "/activity" },
-  { icon: Settings, label: "إعدادات المنصة", path: "/settings" },
+  // { icon: Activity, label: "سجل النشاط", path: "/activity" },
+  // { icon: Settings, label: "إعدادات المنصة", path: "/settings" },
 ];
 
 const HqSidebar = () => {

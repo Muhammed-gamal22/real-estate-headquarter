@@ -4,6 +4,7 @@ const AppError = require('./utils/appError');
 const invoiceRouter = require("./routes/invoiceRouter")
 const globalAppError =  require("./controller/errorController")
 const packagesRouter = require("./routes/Packages/packagesRouter")
+const announcementsRouter = require("./routes/Announcements/announcementRouter")
 const app = express();
 const cors = require("cors");
 app.use(express.json());
@@ -15,6 +16,7 @@ app.use(cors());
 //     })
 //   );
 app.use("/invoices",invoiceRouter)
+app.use("/announcements",announcementsRouter)
 app.use("/companies",companyRouter);
 app.use("/packages",companyPackagesRouter)
 app.use("/status",companyStatusRouter)

@@ -38,10 +38,10 @@ const App = () => (
                   } />
                   <Route path="billing" element={<PackagesDataLayout><HqBilling /></PackagesDataLayout>} />
                   <Route path="plans" element={<HqPlans />} />
-                  <Route path="tickets" element={<HqTickets />} />
+                  {/* <Route path="tickets" element={<HqTickets />} /> */}
                   <Route path="announcements" element={<HqAnnouncements />} />
-                  <Route path="activity" element={<HqActivity />} />
-                  <Route path="settings" element={<HqSettings />} />
+                  {/* <Route path="activity" element={<HqActivity />} /> */}
+                  {/* <Route path="settings" element={<HqSettings />} /> */}
                   <Route path="*" element={<NotFound />} />
                 </Route>
             </Routes>

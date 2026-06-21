@@ -12,12 +12,21 @@ export interface ModalStoreProps {
     isOpen: boolean;
     isInvoiceModalOpen: boolean;
     isNewPackageModalOpen:boolean;
+    isEditPackageModalOpen:boolean;
+    isNewAnnouncementModalOpen:boolean;
+    isEditAnnouncementModalOpen:boolean;
+    closeEditPackageModal: () => void;
+    closeEditAnnouncementModal: () => void;
+    editAnnouncementModal: () => void;
     openModal: () => void;
     openNewInvoice: () => void;
     openNewPackageModal: () => void;
+    editPackageModal: () => void;
     closeModal: () => void;
     closeInvoiceModal: () => void;
     closeNewPackageModal: () => void;
+    openNewAnnouncementModal: () => void;
+    closeNewAnnouncementModal: () => void;
 }
 export interface CompanyFormProps {
     name: string;
@@ -50,3 +59,13 @@ export interface Package{
     most_popular:boolean;
 }
 
+export interface Announcement {
+    _id:string;
+    announce_title:string;
+    announce_description:string;
+    announce_target_audience:string;
+    announce_target_audience_name:string;
+    announce_level:string;
+    is_active:boolean;
+    created_at:string;
+}

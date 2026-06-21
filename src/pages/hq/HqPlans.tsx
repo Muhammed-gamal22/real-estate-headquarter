@@ -15,7 +15,7 @@ import NewPackage from "@/modals/NewPackage";
 import useModalStore from "@/store/modal-store";
 
 const HqPlans = () => {
-  const {openNewPackageModal} = useModalStore()
+  const {openNewPackageModal,closeEditPackageModal} = useModalStore()
   const  { data: dataRes } = useQuery({
     queryKey: ["all-packages"],
     queryFn: () => getData("/all-packages")
@@ -24,7 +24,12 @@ const HqPlans = () => {
   return (
     <>
     <HeaderCard title="إدارة الباقات" subtitle="تخصيص باقات الاشتراك والمزايا" action={
-      <Button onClick={openNewPackageModal}  className="gap-2"><Plus className="w-4 h-4" />باقة جديدة</Button>
+      <Button onClick={()=>{
+        closeEditPackageModal()
+        openNewPackageModal()
+      }}  
+       className="gap-2"><Plus className="w-4 h-4" />باقة جديدة
+      </Button>
     }/>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {plans.map(p => (

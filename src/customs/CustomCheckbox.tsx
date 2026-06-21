@@ -16,7 +16,9 @@ export function CustomCheckbox(props: React.InputHTMLAttributes<HTMLInputElement
         name={props.name}
          
         render={({field}) => (
-            <Checkbox   {...field} />
+            <Checkbox checked={field.value}
+             onCheckedChange={field.onChange}  
+       />
         )}
         />
         <Label htmlFor={props.name}>{props.placeholder}</Label>

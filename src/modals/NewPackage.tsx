@@ -4,8 +4,9 @@ import { Label } from "@/components/ui/label";
 import { CustomCheckbox } from "@/customs/CustomCheckbox";
 import CustomInput from "@/customs/Input";
 import ModalLayout from "@/Layouts/ModalLayout";
-import { postData } from "@/services/services";
+import { getData, patchData, postData } from "@/services/services";
 import  useModalStore  from "@/store/modal-store";
+import { usePackageDataStore } from "@/store/services/package-data-store";
 import { Package } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -13,14 +14,24 @@ import { FormProvider, useForm } from "react-hook-form";
 import { useFieldArray } from "react-hook-form";
 const NewPackage = () => {
     const queryClient = useQueryClient()
+    const {isEditPackageModalOpen,closeEditPackageModal} = useModalStore()
+    const {packageData,selectedPackageId} = usePackageDataStore()
     const {
         isNewPackageModalOpen,
-        closeNewPackageModal
+        closeNewPackageModal,
     } = useModalStore()
     const {mutate:createPackage} = useMutation({
         mutationFn:(data:Package)=>postData("/all-packages",data),
         onSuccess:()=>{
             queryClient.invalidateQueries({queryKey:["all-packages"]})
+            closeNewPackageModal()
+        }
+    })
+    const {mutate:updatePackage} = useMutation({
+        mutationFn:(data:Package)=>patchData(`/all-packages/${selectedPackageId}`,data),
+        onSuccess:()=>{
+            queryClient.invalidateQueries({queryKey:["all-packages"]})
+            closeEditPackageModal()
             closeNewPackageModal()
         }
     })
@@ -31,7 +42,7 @@ const NewPackage = () => {
             package_price: 0,
             number_of_users: 0,
             number_of_properties: 0,
-            features: [""],
+            features: [],
             most_popular: false
         }
     })
@@ -41,23 +52,51 @@ const NewPackage = () => {
         name: "features",
       });
 
-      useEffect(() => {
-        if (fields.length === 0) {
-          append( "" );
-        }
-      }, [fields.length, append]);
+useEffect(() => {
+  if (isEditPackageModalOpen) return;
+
+  if (fields.length === 0) {
+    append("");
+  }
+}, [fields.length, isEditPackageModalOpen]);
+
+useEffect(() => {
+  if (isEditPackageModalOpen  && selectedPackageId === packageData?._id) {
+    methods.reset({
+      package_name: packageData.package_name || "",
+      package_price: packageData.package_price || 0,
+      number_of_users: packageData.number_of_users || 0,
+      number_of_properties: packageData.number_of_properties || 0,
+      features: packageData.features || [""],
+      most_popular: packageData.most_popular || false
+    });
+  }else{
+    methods.reset({
+      package_name: "",
+      package_price: 0,
+      number_of_users: 0,
+      number_of_properties: 0,
+      features: [""],
+      most_popular: false
+    });
+  }
+}, [isEditPackageModalOpen, packageData?._id]);
     const onSubmit =  async (data: Package) => {
-        console.log(data)
-        // await createPackage(data)
+      if(isEditPackageModalOpen){
+      await updatePackage(data)
+      }else{
+        await createPackage(data)
+      }
     }
+
   return (
       <ModalLayout className="w-[40%]" open={isNewPackageModalOpen} onOpenChange={closeNewPackageModal}>
      <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogHeader>
-        {/* <DialogTitle>{form.id && plans.find(p => p.id === form.id) ? 
+        <DialogTitle>{isEditPackageModalOpen ? 
         "تعديل الباقة" : "باقة جديدة"}
-        </DialogTitle> */}
+        </DialogTitle>
         </DialogHeader>
       <div className="space-y-4">
         <div className="space-y-2">
@@ -136,11 +175,13 @@ const NewPackage = () => {
           name="most_popular" 
           type="checkbox" 
           />
-          {/* <Label htmlFor="popular">باقة مميزة (الأكثر طلبًا)</Label> */}
         </div> 
       <DialogFooter className="gap-4">
-        <Button variant="outline" onClick={() => closeNewPackageModal}>إلغاء</Button>
-        <Button  type="submit">حفظ</Button>
+        <Button type="button"  variant="outline" onClick={() => {
+          closeNewPackageModal() 
+              
+           }}>إلغاء</Button>
+        <Button  type="submit">{isEditPackageModalOpen ? "تعديل" : "اضافة"}</Button>
       </DialogFooter> 
       </div>
       

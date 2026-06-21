@@ -57,12 +57,18 @@ const HqBilling = () => {
     queryFn:() => getData("invoices/get-companies")
    })
 
+   const {data:staticsRes} = useQuery({
+    queryKey:["invoices/statics"],
+    queryFn:() => getData("/invoices/statics")
+   })
+    
   const {data:statusRes} = useQuery({
     queryKey:["invoices/get-invoice-status"],
     queryFn:() => getData("invoices/get-invoice-status")
   })
   const companies = dataRes?.data?.result || []
   const status = statusRes?.data?.status || []
+  const statics = staticsRes?.data?.invoiceStatics || []
 
    useEffect(()=>{
     if(companies.length > 0){
@@ -142,8 +148,8 @@ const HqBilling = () => {
     <HeaderCard title="الاشتراكات والفواتير" subtitle="إصدار وتتبع الفواتير وحالات الدفع" action={
       <Button onClick={openNewInvoice} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
     }/>
-      {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-        {[
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        {/* {[
           { label: "إجمالى المدفوع", value: totals.paid, grad: "stat-gradient-green" },
           { label: "فواتير معلقة", value: totals.pending, grad: "stat-gradient-amber" },
           { label: "فواتير متأخرة", value: totals.overdue, grad: "stat-gradient-purple" },
@@ -159,8 +165,22 @@ const HqBilling = () => {
               </div>
             </div>
           </div>
+        ))} */}
+
+        {statics.map((s:any) => (
+          <div key={s.name} className="glass-card rounded-2xl p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">{s.name}</p>
+                <p className="text-2xl font-heading font-bold mt-1">{s.value} ر.س</p>
+              </div>
+              <div className={`w-11 h-11 rounded-xl ${s.name === "إجمالي المبالغ" ? "stat-gradient-green" : s.name === "المبالغ المعلقة" ? "stat-gradient-amber" : "stat-gradient-purple"} flex items-center justify-center`}>
+                <DollarSign className="w-5 h-5 text-primary-foreground" />
+              </div>
+            </div>
+          </div>
         ))}
-      </div> */}
+      </div>
 
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3">
         {/* <SelectBox
