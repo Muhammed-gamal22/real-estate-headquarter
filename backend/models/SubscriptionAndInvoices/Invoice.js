@@ -4,8 +4,8 @@ const InvoiceSchema = new mongoose.Schema({
     company_name:{type: String,required:true},
     package:{type: String,required:true},
     amount:{type :Number,required:true},
-    issue_date:{type:String, required:true},
-    due_date:{type:String,required:true},
+    issue_date:{type:Date, required:true},
+    due_date:{type:Date,required:true},
     status:{type:String,required:true}
 })
 // },{

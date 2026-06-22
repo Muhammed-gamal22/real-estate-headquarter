@@ -8,40 +8,48 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import HeaderCard from "@/components/HeaderCard";
+import { useQuery } from "@tanstack/react-query";
+import { getData } from "@/services/services";
 
 const HqOverview = () => {
   const navigate = useNavigate();
   const { companies, data } = useCompanies();
   const { invoices, tickets, plans } = useHq();
+  const {data: staticsRes} = useQuery({
+    queryKey: ['statics/line-chart'],
+    queryFn: () => getData('/statics/line-chart')
+  })
 
+  const {data: donateChartsRes} = useQuery({
+    queryKey: ['statics/donate-charts'],
+    queryFn: () => getData('/statics/donate-charts')
+  })
+  const {data: dashboardKpiRes} = useQuery({
+    queryKey: ['statics/dashboard-kpi'],
+    queryFn: () => getData('/statics/dashboard-kpi')
+  })
+
+  const revenueTrend = staticsRes?.data?.chartStatics || []
+  const donateCharts = donateChartsRes?.packages || []
+  const stats = dashboardKpiRes?.data?.dashboardKPI || []
   const mrr = invoices.filter(i => i.status === "مدفوعة").reduce((s, i) => s + i.amount, 0);
   const overdue = invoices.filter(i => i.status === "متأخرة" || i.status === "معلقة").reduce((s, i) => s + i.amount, 0);
   const activeSubs = companies.filter(c => c.subscriptionStatus === "نشط").length;
   const trialing = companies.filter(c => c.subscriptionStatus === "تجريبى").length;
   const openTickets = tickets.filter(t => t.status !== "مغلقة" && t.status !== "تم الحل").length;
-  const totals = companies.reduce((acc, c) => {
-    const d = data[c.id];
-    if (d) { acc.props += d.properties.length; acc.leads += d.leads.length; acc.users += d.users.length; }
-    return acc;
-  }, { props: 0, leads: 0, users: 0 });
-
-  const revenueTrend = [
-    { m: "نوفمبر", v: 2400 }, { m: "ديسمبر", v: 2900 }, { m: "يناير", v: 3100 },
-    { m: "فبراير", v: 3300 }, { m: "مارس", v: 3500 }, { m: "أبريل", v: mrr || 3700 },
-  ];
-
-  const planDist = plans.map(p => ({
-    name: p.name,
-    value: companies.filter(c => c.plan === p.name as any).length,
+  const planDist = donateCharts.map(p => ({
+    name: p.label,
+    value: p.value,
   }));
   const COLORS = ["hsl(215 80% 55%)", "hsl(30 85% 55%)", "hsl(280 60% 55%)"];
 
-  const stats = [
-    { label: "الإيرادات الشهرية (MRR)", value: `${mrr.toLocaleString()} ر.س`, icon: DollarSign, grad: "stat-gradient-green", change: "+12%" },
-    { label: "الشركات المشتركة", value: companies.length, icon: Building2, grad: "stat-gradient-blue", change: `${activeSubs} نشطة` },
-    { label: "اشتراكات تجريبية", value: trialing, icon: TrendingUp, grad: "stat-gradient-amber", change: "تحويل محتمل" },
-    { label: "تذاكر دعم مفتوحة", value: openTickets, icon: LifeBuoy, grad: "stat-gradient-purple", change: "تحتاج رد" },
-  ];
+  // const stats = [
+  //   { label: "الإيرادات الشهرية (MRR)", value: `${mrr.toLocaleString()} ر.س`, icon: DollarSign, 
+  // grad: "stat-gradient-green", change: "+12%" },
+  //   { label: "الشركات المشتركة", value: companies.length, icon: Building2, grad: "stat-gradient-blue", change: `${activeSubs} نشطة` },
+  //   { label: "اشتراكات تجريبية", value: trialing, icon: TrendingUp, grad: "stat-gradient-amber", change: "تحويل محتمل" },
+  //   { label: "تذاكر دعم مفتوحة", value: openTickets, icon: LifeBuoy, grad: "stat-gradient-purple", change: "تحتاج رد" },
+  // ];
 
   return (
     <>
@@ -50,15 +58,18 @@ const HqOverview = () => {
     }/>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map(s => (
-          <div key={s.label} className="glass-card rounded-2xl p-5">
-            <div className="flex items-start justify-between mb-3">
-              <div className={`w-11 h-11 rounded-xl ${s.grad} flex items-center justify-center`}>
-                <s.icon className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="text-xs text-muted-foreground flex items-center gap-1"><ArrowUpRight className="w-3 h-3" />{s.change}</span>
-            </div>
-            <p className="text-sm text-muted-foreground">{s.label}</p>
+          <div key={s.title} className="glass-card flex justify-between   rounded-2xl p-5">
+            <div>
+            <p className="text-sm text-muted-foreground">{s.title}</p>
             <p className="text-2xl font-heading font-bold mt-1">{s.value}</p>
+            </div>
+            <div className="flex items-start justify-between mb-3">
+              <div className={`w-11 h-11 rounded-xl ${s.title === "الإيرادات الشهرية" ? "bg-green-500" : s.title === "الشركات المشتركة" ? "bg-blue-500" : s.title === "اشتراكات تجريبية" ? "bg-amber-500" : "bg-purple-500"} flex items-center justify-center`}>
+                {s.title === "الإيرادات الشهرية" ? <DollarSign className="w-5 h-5 text-primary-foreground" /> : s.title === "الشركات المشتركة" ? <Building2 className="w-5 h-5 text-primary-foreground" /> : s.title === "اشتراكات تجريبية" ? <TrendingUp className="w-5 h-5 text-primary-foreground" /> : <LifeBuoy className="w-5 h-5 text-primary-foreground" />}
+              </div>
+              {/* <span className="text-xs text-muted-foreground flex items-center gap-1"><ArrowUpRight className="w-3 h-3" />{s.change}</span> */}
+            </div>
+           
           </div>
         ))}
       </div>

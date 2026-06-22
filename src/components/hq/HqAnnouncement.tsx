@@ -25,13 +25,7 @@ const HqAnnouncement = ({a}: {a: Announcement}) => {
   }
  })
 
- const {mutate: updateAnnouncement} = useMutation({
-  mutationFn: async (data: any) => await patchData(`/announcements/${a._id}`, data),
-  onSuccess: () => {
-    queryClient.invalidateQueries({queryKey: ["announcements"]});
-  }
- })
-
+ 
    const {data:announcementRES} = useQuery({
      queryKey: ['announcements', a._id],
      queryFn: () => getData(`/announcements/${a._id}`),

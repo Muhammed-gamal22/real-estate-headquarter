@@ -47,8 +47,6 @@ const DashboardCharts = () => {
           </BarChart>
         </ResponsiveContainer>
       </div>
-
-      {/* Pie Chart */}
       <div className="glass-card rounded-xl p-5 animate-fade-in" style={{ animationDelay: "500ms" }}>
         <h3 className="font-heading font-semibold text-lg mb-4 text-foreground">أنواع العقارات</h3>
         <ResponsiveContainer width="100%" height={200}>
