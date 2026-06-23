@@ -1,7 +1,8 @@
 const Company = require("../../models/Companies/Company");
 const Invoice = require("../../models/SubscriptionAndInvoices/Invoice");
+const catchAsync = require("../../utils/catchAsync");
 
-exports.getLineChartStatics = async(req, res) => {
+exports.getLineChartStatics = catchAsync(async (req, res) => {
 const oneYearAgo = new Date();
 oneYearAgo.setMonth(oneYearAgo.getMonth() - 12);
 
@@ -49,9 +50,9 @@ const mrr = await Invoice.aggregate([
             chartStatics: mrr
         }
     })
-}
+});
 
-exports.getDonateChartsStatics = async (req, res) => {
+exports.getDonateChartsStatics = catchAsync(async (req, res) => {
   const data = await Company.aggregate([
     {
       $group: {
@@ -84,8 +85,8 @@ exports.getDonateChartsStatics = async (req, res) => {
     status: "success",
     packages: data
   });
-};
-exports.getDashboardKPI = async(req, res) => {
+});
+exports.getDashboardKPI = catchAsync(async(req, res) => {
     const  [monthlyRevenue] = await Invoice.aggregate([
     {
     $match: {
@@ -162,4 +163,30 @@ exports.getDashboardKPI = async(req, res) => {
             ]
         }
     })
-}
+});
+exports.getLatestCompanies = catchAsync(async(req, res) => {
+    const companies = await Company.find().sort({ createdAt: -1 }).limit(3);
+    res.status(200).json({
+        status: "success",
+        data: {
+            companies
+        }
+    })
+});
+
+exports.getUnpaidInvoices = catchAsync(async(req, res) => {
+    const invoices = await Invoice.find({ status: "متأخرة" });
+     const unpaidInvoices = invoices.reduce((acc, invoice) => acc + invoice.amount, 0);
+    res.status(200).json({
+        status: "success",
+        unpaidInvoices
+    })
+});
+exports.getExperimentalCompanies = catchAsync(async(req, res) => {
+    const companies = await Company.find({ status: "2" });
+    res.status(200).json({
+        status: "success",
+        companiesCount: companies.length,
+        
+    })
+});

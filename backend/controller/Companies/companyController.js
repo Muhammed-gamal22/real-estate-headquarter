@@ -149,6 +149,18 @@ exports.updateCompany =  catchAsync(async (req,res)=>{
         }
     })
 })
-
+exports.updateCompanyStatus = catchAsync(async (req,res)=>{
+    const company = await Company.findByIdAndUpdate(req.params.id,{
+        status: req.body.status
+    },{
+        new:true,
+        runValidators:true
+    })
+    res.status(200).json({
+        data:{
+            company
+        }
+    })
+})
 
 

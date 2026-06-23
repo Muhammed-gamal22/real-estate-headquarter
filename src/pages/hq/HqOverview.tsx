@@ -19,6 +19,10 @@ const HqOverview = () => {
     queryKey: ['statics/line-chart'],
     queryFn: () => getData('/statics/line-chart')
   })
+  const {data: experimentalCompaniesRes} = useQuery({
+    queryKey: ['statics/experimental-companies'],
+    queryFn: () => getData('/statics/experimental-companies')
+  })
 
   const {data: donateChartsRes} = useQuery({
     queryKey: ['statics/donate-charts'],
@@ -28,20 +32,25 @@ const HqOverview = () => {
     queryKey: ['statics/dashboard-kpi'],
     queryFn: () => getData('/statics/dashboard-kpi')
   })
+  const {data: latestCompaniesRes} = useQuery({
+    queryKey: ['statics/latest-companies'],
+    queryFn: () => getData('/statics/latest-companies')
+  })
 
+  
+  
   const revenueTrend = staticsRes?.data?.chartStatics || []
   const donateCharts = donateChartsRes?.packages || []
   const stats = dashboardKpiRes?.data?.dashboardKPI || []
-  const mrr = invoices.filter(i => i.status === "مدفوعة").reduce((s, i) => s + i.amount, 0);
+  const companiesCount = experimentalCompaniesRes?.companiesCount || 0
   const overdue = invoices.filter(i => i.status === "متأخرة" || i.status === "معلقة").reduce((s, i) => s + i.amount, 0);
-  const activeSubs = companies.filter(c => c.subscriptionStatus === "نشط").length;
   const trialing = companies.filter(c => c.subscriptionStatus === "تجريبى").length;
-  const openTickets = tickets.filter(t => t.status !== "مغلقة" && t.status !== "تم الحل").length;
   const planDist = donateCharts.map(p => ({
     name: p.label,
     value: p.value,
   }));
   const COLORS = ["hsl(215 80% 55%)", "hsl(30 85% 55%)", "hsl(280 60% 55%)"];
+  console.log('latestCompaniesRes', latestCompaniesRes);
 
   // const stats = [
   //   { label: "الإيرادات الشهرية (MRR)", value: `${mrr.toLocaleString()} ر.س`, icon: DollarSign, 
@@ -108,18 +117,20 @@ const HqOverview = () => {
             <Button variant="ghost" size="sm" onClick={() => navigate("/hq/companies")}>عرض الكل</Button>
           </div>
           <div className="space-y-2">
-            {[...companies].slice(-5).reverse().map(c => (
+            {latestCompaniesRes?.data?.companies?.map(c => (
               <div key={c.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{c.name.charAt(0)}</div>
+                  <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">
+                    {c.name.charAt(0)}
+                  </div>
                   <div>
                     <p className="text-sm font-medium">{c.name}</p>
                     <p className="text-xs text-muted-foreground">{c.email}</p>
                   </div>
                 </div>
                 <div className="text-left">
-                  <p className="text-xs text-muted-foreground">{c.createdAt}</p>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.plan}</span>
+                  <p className="text-xs text-muted-foreground">{new Date(c.renewal_date).toLocaleDateString('ar-EG')}</p>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.package_name}</span>
                 </div>
               </div>
             ))}
@@ -136,13 +147,13 @@ const HqOverview = () => {
               <p className="text-xs text-muted-foreground mt-1">إجمالى {overdue.toLocaleString()} ر.س تحتاج متابعة.</p>
             </li>
             <li className="p-3 rounded-lg bg-info/10 border border-info/20">
-              <p className="font-medium">{trialing} شركات فى تجربة</p>
+              <p className="font-medium">{companiesCount} شركات فى تجربة</p>
               <p className="text-xs text-muted-foreground mt-1">فرصة لتحويلهم إلى مشتركين.</p>
             </li>
-            <li className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+            {/* <li className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
               <p className="font-medium">{openTickets} تذكرة دعم</p>
               <p className="text-xs text-muted-foreground mt-1">تنتظر الرد من فريق الدعم.</p>
-            </li>
+            </li> */}
           </ul>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit, Loader, Plus, Search, Trash2 } from "lucide-react";
+import { Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import NewCompany from "@/modals/NewCompany";
@@ -14,7 +14,7 @@ import useModalStore from "@/store/modal-store";
 import CustomTable from "@/customs/CustomTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteData, getData } from "@/services/services";
+import { deleteData, getData, patchData } from "@/services/services";
 import { useCompanyStatusStore } from "@/store/services/company-status-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
 
@@ -61,7 +61,7 @@ const HqCompanies = () => {
       ...(statusFilter !== "all" && { status: statusFilter }),
       ...(planFilter !== "all" && { package: planFilter }),
       page:pageIndex + 1,
-      limit:10,
+      limit:6,
     })
   })
   const companies = companyRes?.data?.companies ?? [];
@@ -78,7 +78,12 @@ const HqCompanies = () => {
       queryClient.invalidateQueries({queryKey:["companies"]})
     }
   })
-
+  const {mutate:updateCompanyStatus} = useMutation({
+    mutationFn:({id,body}:{id:string,body:Object})=>patchData(`/companies/${id}`,body),
+    onSuccess:()=>{
+      queryClient.invalidateQueries({queryKey:["companies"]})
+    }
+  })
 const columns: ColumnDef<any>[] = [
   {
     accessorKey: "name",
@@ -102,10 +107,32 @@ const columns: ColumnDef<any>[] = [
   {
     accessorKey: "package_name",
     header: "الباقة",
+    cell:({row})=>(
+      <div className={`
+        px-1 text-center py-0.5 rounded-full border text-xs font-medium 
+        ${row.original.package === "1" 
+          ? "bg-muted text-foreground border-border" : 
+          row.original.package === "2" 
+          ? "bg-info/10 text-info border-info/20" : 
+           row.original.package === "3"
+           ? "bg-accent/10 text-accent border-accent/20" : 
+           ""
+        }`}>{row.original.package_name}</div>
+    )
   },
   {
     accessorKey: "status_name",
     header: "الحالة",
+    cell:({row})=>(
+        <div className={`px-1 text-center py-0.5 rounded-full border text-xs font-medium ${
+          row.original.status === "1" ? "bg-success/10 text-success border-success/20" : 
+          row.original.status === "2" ? "bg-warning/10 text-warning border-warning/20" : 
+          row.original.status === "3" ? "bg-destructive/10 text-destructive border-destructive/20" : 
+          ""
+        }`}>
+          {row.original.status_name}
+        </div>
+    )
   },
   {
     accessorKey: "renewal_date",
@@ -129,6 +156,18 @@ const columns: ColumnDef<any>[] = [
     header: "إجراء",
     cell: ({ row }) => (
       <div className="flex gap-2">
+         <button title="تفعيل/إيقاف" onClick={()=>{
+          updateCompanyStatus({
+            id: row.original.id,
+            body: {
+              status: row.original.status === "1" ? "3" : "1"
+            }
+          })
+         }} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+             {row.original.status === "1" ? 
+             <PowerOff className="w-4 h-4" /> : 
+             <Power className="w-4 h-4" />}
+        </button>
          <button onClick={() => {
           setCompanyId(row.original.id)
           openModal()
