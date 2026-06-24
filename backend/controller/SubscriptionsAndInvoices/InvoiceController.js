@@ -1,8 +1,10 @@
 const Company = require("../../models/Companies/Company");
 const Invoice = require("../../models/SubscriptionAndInvoices/Invoice");
 const catchAsync = require("../../utils/catchAsync");
+const { issueAndDueDatesValidation } = require("../../utils/helpers");
 
 exports.addInvoice = catchAsync(async (req,res)=>{
+  issueAndDueDatesValidation(req,res);
  const invoice = await Invoice.create({
   invoice_id: "INV-" + (await Invoice.countDocuments()),
   company_name: req.body.company_name,

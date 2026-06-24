@@ -37,6 +37,13 @@ const HqOverview = () => {
     queryFn: () => getData('/statics/latest-companies')
   })
 
+  const {data: unpaidInvoicesRes} = useQuery({
+    queryKey: ['statics/unpaid-invoices'],
+    queryFn: () => getData('/statics/unpaid-invoices')
+  })
+
+  const unpaidInvoices = unpaidInvoicesRes?.unpaidInvoices || []
+
   
   
   const revenueTrend = staticsRes?.data?.chartStatics || []
@@ -65,6 +72,7 @@ const HqOverview = () => {
     <HeaderCard title="نظرة عامة على المنصة" subtitle="ملخص الأداء والإيرادات والتشغيل" action={
       <Button onClick={() => navigate("/hq/companies")} className="gap-2"><Building2 className="w-4 h-4" />إدارة الشركات</Button>
     }/>
+    {<>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {stats.map(s => (
           <div key={s.title} className="glass-card flex justify-between   rounded-2xl p-5">
@@ -144,7 +152,7 @@ const HqOverview = () => {
           <ul className="space-y-3 text-sm">
             <li className="p-3 rounded-lg bg-warning/10 border border-warning/20">
               <p className="font-medium">فواتير متأخرة</p>
-              <p className="text-xs text-muted-foreground mt-1">إجمالى {overdue.toLocaleString()} ر.س تحتاج متابعة.</p>
+              <p className="text-xs text-muted-foreground mt-1">إجمالى {unpaidInvoices.toLocaleString()} ر.س تحتاج متابعة.</p>
             </li>
             <li className="p-3 rounded-lg bg-info/10 border border-info/20">
               <p className="font-medium">{companiesCount} شركات فى تجربة</p>
@@ -157,6 +165,7 @@ const HqOverview = () => {
           </ul>
         </div>
       </div>
+      </>}
     </>
   );
 };

@@ -11,6 +11,7 @@ import CustomInput from '@/customs/Input';
 import { useInvoiceStatusStore } from '@/store/services/invoice-status-store';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postData } from "@/services/services";
+import { useEffect } from "react";
 const NewInvoice = () => {
     const {companies} = useCompanyStore()
     const {closeInvoiceModal,isInvoiceModalOpen} = useModalStore()
@@ -36,6 +37,8 @@ const NewInvoice = () => {
         }
     });
     
+
+
     const onSubmit = async (data: any) => {
         await createInvoice(data)
     }
@@ -79,9 +82,25 @@ const NewInvoice = () => {
              </div>
              <div>
               <Label>تاريخ الإصدار</Label>
-              <CustomInput
+             <CustomInput
               name="issue_date"
-              rules={{required: "تاريخ الإصدار مطلوب"}}
+              max={new Date().toISOString().split("T")[0]}
+              rules={{
+                required: "تاريخ الإصدار مطلوب",
+                validate: (value) => {
+                  if (!value) return true;
+
+                  const selectedDate = new Date(value);
+                  const today = new Date();
+                  selectedDate.setHours(0, 0, 0, 0);
+                  today.setHours(0, 0, 0, 0);
+
+                  return (
+                    selectedDate <= today ||
+                    "تاريخ الإصدار لا يمكن أن يكون في المستقبل"
+                  );
+                },
+              }}
               type="date"
             />
              </div>
@@ -89,7 +108,20 @@ const NewInvoice = () => {
               <Label>تاريخ الاستحقاق</Label>
               <CustomInput
               name="due_date"
-              rules={{required: "تاريخ الاستحقاق مطلوب"}}
+               rules={{
+              required: "تاريخ الاستحقاق مطلوب",
+              validate: (value) => {
+                const issueDate = form.getValues("issue_date");
+
+                if (!issueDate || !value) return true;
+                if(!value?.trim()) return {message: "تاريخ الاستحقاق مطلوب"};
+
+                return (
+                  new Date(value) >= new Date(issueDate) ||
+                  "تاريخ الاستحقاق يجب أن يكون بعد تاريخ الإصدار"
+                );
+              },
+            }}
               type="date"
             />
              </div>

@@ -4,7 +4,7 @@ import HeaderCard from "@/components/HeaderCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign } from "lucide-react";
+import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign, Loader } from "lucide-react";
 import { toast } from "sonner";
 import CustomTable from "@/customs/CustomTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -97,19 +97,39 @@ const HqBilling = () => {
     },
     {
       accessorKey: "amount",
-      header: "المبلغ",
+      header: "القيمة",
     },
-    {
-      accessorKey: "status",
-      header: "الحالة",
-    },
+    
     {
       accessorKey: "issue_date",
       header: "تاريخ الإصدار",
+      cell:({row})=>{
+        const d = row.original.issue_date;
+        return d ? new Date(d).toLocaleDateString('ar-SA') : '-';
+      }
     },
     {
       accessorKey: "due_date",
       header: "تاريخ الاستحقاق",
+      cell:({row})=>{
+        const d = row.original.due_date;
+        return d ? new Date(d).toLocaleDateString('ar-SA') : '-';
+      }
+    },
+    {
+      accessorKey: "status",
+      header: "الحالة",
+        cell:({row})=>(
+        <div className={`px-1 text-center py-0.5 rounded-full border text-xs font-medium ${
+          row.original.status === "مدفوعة" ? "bg-success/10 text-success border-success/20" : 
+          row.original.status === "معلقة" ? "bg-warning/10 text-warning border-warning/20" : 
+          row.original.status === "متأخرة" ? "bg-destructive/10 text-destructive border-destructive/20" : 
+          row.original.status === "ملغاة" ? "bg-muted text-muted-foreground border-border" : 
+          ""
+        }`}>
+          {row.original.status}
+        </div>
+    )
     },
     {
       accessorKey: "actions",
@@ -149,24 +169,6 @@ const HqBilling = () => {
       <Button onClick={openNewInvoice} className="gap-2"><Plus className="w-4 h-4" />فاتورة جديدة</Button>
     }/>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-        {/* {[
-          { label: "إجمالى المدفوع", value: totals.paid, grad: "stat-gradient-green" },
-          { label: "فواتير معلقة", value: totals.pending, grad: "stat-gradient-amber" },
-          { label: "فواتير متأخرة", value: totals.overdue, grad: "stat-gradient-purple" },
-        ].map(s => (
-          <div key={s.label} className="glass-card rounded-2xl p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">{s.label}</p>
-                <p className="text-2xl font-heading font-bold mt-1">{s.value.toLocaleString()} ر.س</p>
-              </div>
-              <div className={`w-11 h-11 rounded-xl ${s.grad} flex items-center justify-center`}>
-                <DollarSign className="w-5 h-5 text-primary-foreground" />
-              </div>
-            </div>
-          </div>
-        ))} */}
-
         {statics.map((s:any) => (
           <div key={s.name} className="glass-card rounded-2xl p-5">
             <div className="flex items-center justify-between">
@@ -183,7 +185,7 @@ const HqBilling = () => {
           </div>
         ))}
       </div>
-
+        {invoices.length > 0 ? <>
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3">
         {/* <SelectBox
           options={companies.map(c => ({ label: c, value: c }))}
@@ -206,17 +208,30 @@ const HqBilling = () => {
           </SelectContent>
         </Select>
       </div>
-      <CustomTable 
-      data={invoices} 
-      columns={columns as any} 
-      onPageChange={(page)=>{
-        setPageIndex(page)
-      }} 
-      pageSize={10} 
-      totalPages={totalPages} 
-      pageIndex={pageIndex}
-     />
-
+          {isPending ? 
+             <div className="flex justify-center items-center">
+              <Loader />
+             </div>
+            : 
+        <div className="glass-card rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
+            <CustomTable 
+            data={invoices} 
+            columns={columns as any} 
+            onPageChange={(page)=>{
+              setPageIndex(page)
+            }} 
+            pageSize={10} 
+            totalPages={totalPages} 
+            pageIndex={pageIndex}
+          />
+            </div>
+            </div>
+            }
+            </>:<div className="flex justify-center items-center">
+              <p>لا توجد فواتير</p>
+            </div>}
+            
       {/* <div className="glass-card rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground">

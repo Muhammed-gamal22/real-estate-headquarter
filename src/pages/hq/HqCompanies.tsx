@@ -136,9 +136,9 @@ const columns: ColumnDef<any>[] = [
   },
   {
     accessorKey: "renewal_date",
-    header: "التجديد",
+    header: "تاريخ البدء/التجديد",
     cell:({row})=>(
-      <div>{new Date(row.original.renewal_date).toLocaleDateString()}</div>
+      <div>{new Date(row.original.renewal_date).toLocaleDateString("ar-SA")}</div>
     )
   },
   {
@@ -204,7 +204,7 @@ useEffect(()=>{
         openModal()
       }} className="gap-2"><Plus className="w-4 h-4" />إضافة شركة</Button>
     }/>
-      <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3 items-center">
+      {companies.length > 0 && <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-64">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
@@ -227,11 +227,15 @@ useEffect(()=>{
             {status.map(s => <SelectItem  key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
+      </div>}
       {isPending ? 
        <div className="flex justify-center items-center">
         <Loader />
        </div>
+      : companies.length === 0 ? 
+      <div className="flex justify-center items-center">
+        <p className="text-muted-foreground">لا توجد شركات</p>
+      </div>
       : 
       <div className="glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
@@ -244,69 +248,7 @@ useEffect(()=>{
           pageSize={10} 
           totalPages={totalPages} 
           pageIndex={pageIndex} />
-          {/* <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-muted-foreground">
-              <tr>
-                <th className="text-right p-3 font-medium">الشركة</th>
-                <th className="text-right p-3 font-medium">التواصل</th>
-                <th className="text-right p-3 font-medium">الباقة</th>
-                <th className="text-right p-3 font-medium">الحالة</th>
-                <th className="text-right p-3 font-medium">التجديد</th>
-                <th className="text-right p-3 font-medium">البيانات</th>
-                <th className="text-right p-3 font-medium">إجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(c => {
-                const d = data[c.id];
-                return (
-                  <tr key={c.id} className="border-t border-border hover:bg-muted/30">
-                    <td className="p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{c.name.charAt(0)}</div>
-                        <div>
-                          <p className="font-medium">{c.name}</p>
-                          <p className="text-xs text-muted-foreground">{c.commercialRegister}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-3">
-                      <p className="text-xs">{c.email}</p>
-                      <p className="text-xs text-muted-foreground" dir="ltr">{c.phone}</p>
-                    </td>
-                    <td className="p-3"><span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${planColor[c.plan]}`}>{c.plan}</span></td>
-                    <td className="p-3"><span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusColor[c.subscriptionStatus]}`}>{c.subscriptionStatus}</span></td>
-                    <td className="p-3 text-xs">{c.renewalDate}</td>
-                    <td className="p-3">
-                      <div className="flex gap-1.5 text-[10px] text-muted-foreground">
-                        <span className="bg-muted px-1.5 py-0.5 rounded">{d?.properties.length ?? 0} عقار</span>
-                        <span className="bg-muted px-1.5 py-0.5 rounded">{d?.leads.length ?? 0} عميل</span>
-                      </div>
-                    </td>
-                    <td className="p-3">
-                      <div className="flex gap-1">
-                        <button title="دخول الداشبورد" onClick={() => navigate(`/admin/${c.id}`)} className="w-8 h-8 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center"><ArrowLeft className="w-4 h-4" /></button>
-                        <button title="تفعيل/إيقاف" onClick={() => toggleStatus(c)} className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
-                          {c.subscriptionStatus === "نشط" ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
-                        </button>
-                        <button title="تعديل" onClick={() => {
-                          openModal()
-                          setIsEditing(true)
-                        }} 
-                        className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
-                          <Edit className="w-4 h-4" />
-                          </button>
-                        <button title="حذف" onClick={() => remove(c)} className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center"><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-              {filtered.length === 0 && (
-                <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">لا توجد نتائج</td></tr>
-              )}
-            </tbody>
-          </table> */}
+
         </div>
       </div>}
 

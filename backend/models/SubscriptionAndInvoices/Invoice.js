@@ -5,7 +5,13 @@ const InvoiceSchema = new mongoose.Schema({
     package:{type: String,required:true},
     amount:{type :Number,required:true},
     issue_date:{type:Date, required:true},
-    due_date:{type:Date,required:true},
+    due_date:{
+    type:Date,required:true,
+    validate:[
+        function(value){
+        return value > this.issue_date
+    },"تاريخ الاستحقاق يجب أن يكون بعد تاريخ الإصدار"]
+    },
     status:{type:String,required:true}
 })
 // },{

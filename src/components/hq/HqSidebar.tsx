@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Building2, CreditCard, Package, LifeBuoy, Megaphone,
   Activity, Settings, ChevronLeft, Crown, LogOut,
 } from "lucide-react";
-import akar from "../../assets/akar.png";
+import akar from "/akar.png";
 
 const items = [
   { icon: LayoutDashboard, label: "نظرة عامة", path: "" },

@@ -25,8 +25,7 @@ exports.getCompanies= async (req,res)=>{
         $options: "i",
       };
     }
-     let companies = await Company.find(queryObj).
-     skip(skip).limit(limit).select("-__v")
+     let companies = await Company.find(queryObj).sort({created_at: -1}).skip(skip).limit(limit).select("-__v")
      
     
      if(req.query.page){

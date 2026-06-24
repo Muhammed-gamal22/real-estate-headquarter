@@ -100,11 +100,27 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
           </DialogHeader>
            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CustomInput rules={{required:"اسم الشركة مطلوب"}} placeholder="اسم الشركة" name="name" />
-            <CustomInput rules={{required:"البريد الإلكترونى مطلوب"}} placeholder="البريد الإلكترونى" name="email" />
-            <CustomInput rules={{required:"الهاتف مطلوب"}} placeholder="الهاتف" name="phone" />
+            <CustomInput 
+            rules={{
+              required: "البريد الإلكتروني مطلوب",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "البريد الإلكتروني غير صحيح",
+              },
+            }} 
+            placeholder="البريد الإلكترونى" name="email" />
+            <CustomInput type="tel" 
+            rules={{
+              required: "رقم الهاتف مطلوب",
+              pattern: {
+                value: /^\+?[1-9]\d{7,14}$/,
+                message: "رقم الهاتف غير صحيح",
+              },
+            }}
+            placeholder="الهاتف" name="phone" />
             <CustomInput rules={{required:"العنوان مطلوب"}} placeholder="العنوان" name="address" />
-            <CustomInput rules={{required:"عدد العقارات مطلوب"}} placeholder="عدد العقارات" name="akar_number" />
-            <CustomInput rules={{required:"عدد العملاء مطلوب"}} placeholder="عدد العملاء" name="client_number" />
+            <CustomInput rules={{required:"عدد العقارات مطلوب"}} type="number" placeholder="عدد العقارات" name="akar_number" />
+            <CustomInput rules={{required:"عدد العملاء مطلوب"}} type="number" placeholder="عدد العملاء" name="client_number" />
             <div className="flex flex-col gap-4">
             <Label>اختر الباقة المناسبة</Label>
             <SelectBox 
@@ -121,7 +137,25 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
             options={statusData} />
             </div>
             <div dir="rtl" className="space-y-2 col-span-2">
-              <CustomInput rules={{required:"تاريخ التجديد مطلوب"}} placeholder="تاريخ التجديد" name="renewal_date" type="date" />
+              <CustomInput 
+              
+              rules={{required:"تاريخ البدء/التجديد مطلوب", validate: (value) => {
+                if (!value) return true;
+  
+                const selectedDate = new Date(value);
+                const today = new Date();
+  
+                selectedDate.setHours(0, 0, 0, 0);
+                today.setHours(0, 0, 0, 0);
+  
+                return (
+                  selectedDate >= today ||
+                  "تاريخ بدء الشركة لا يمكن أن يكون في الماضي"
+                );
+              }}} 
+              placeholder={"تاريخ البدء/التجديد"} 
+              name="renewal_date" 
+              type="date" />
             </div>
             </div>
           <DialogFooter className="mt-4 gap-4 !justify-start">

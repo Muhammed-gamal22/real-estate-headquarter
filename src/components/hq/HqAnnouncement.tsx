@@ -50,7 +50,13 @@ const HqAnnouncement = ({a}: {a: Announcement}) => {
                     </div>
                 </div>
                 <div className="flex gap-1">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${a.is_active ? "bg-success/20 text-success" : "bg-muted text-muted-foreground"}`}>{a.is_active ? "نشط" : "متوقف"}</span>
+                <span className={`px-2 py-0.5 
+                flex items-center 
+                justify-center  w-12 rounded-lg  text-[10px] 
+                  ${a.is_active ? "bg-success/20 text-success" : 
+                  "bg-muted text-muted-foreground"}`}>
+                    {a.is_active ? "نشط" : "متوقف"}
+                    </span>
                     <button onClick={()=>{
                      setSelectedAnnouncementId(a._id);
                      editAnnouncementModal();
