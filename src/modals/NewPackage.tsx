@@ -142,7 +142,7 @@ useEffect(() => {
                 <CustomInput
                     name={`features.${index}`}
                     type="text"
-                    rules={{ required: "الميزة مطلوبة" }}
+                    rules={{ required: "اضافة ميزة واحدة على الافل" }}
                 />
 
                 <div className="flex gap-2">

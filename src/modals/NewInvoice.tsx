@@ -29,7 +29,7 @@ const NewInvoice = () => {
         defaultValues: {
             invoice_id: '',
             company_name: '',
-            package: '',
+            package:"",
             amount: 0,
             issue_date: '',
             due_date: '',
@@ -64,7 +64,7 @@ const NewInvoice = () => {
             <Label>الباقة</Label>
             <SelectBox
               options={packageData.map((packageItem) => ({ 
-                value: packageItem.value, 
+                value: packageItem.label, 
                 label: packageItem.label
               }))}
               rules={{required: "الباقة مطلوبة"}}
@@ -112,10 +112,7 @@ const NewInvoice = () => {
               required: "تاريخ الاستحقاق مطلوب",
               validate: (value) => {
                 const issueDate = form.getValues("issue_date");
-
                 if (!issueDate || !value) return true;
-                if(!value?.trim()) return {message: "تاريخ الاستحقاق مطلوب"};
-
                 return (
                   new Date(value) >= new Date(issueDate) ||
                   "تاريخ الاستحقاق يجب أن يكون بعد تاريخ الإصدار"

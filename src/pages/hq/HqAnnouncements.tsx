@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Megaphone, Edit, Trash2, Info, CheckCircle2, AlertTriangle, AlertOctagon } from "lucide-react";
+import { Plus, Megaphone} from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import HqAnnouncement from "@/components/hq/HqAnnouncement";
@@ -15,6 +15,8 @@ import { getData } from "@/services/services";
 import { Announcement } from "@/types";
 import NewAnnouncement from "@/modals/NewAnnouncement";
 import useModalStore from "@/store/modal-store";
+import EmptyBox from "@/customs/EmptyBox";
+import CustomLoader from "@/customs/CustomLoader";
 
 const LEVELS = ["info", "success", "warning", "critical"] as const;
 // const AUDIENCES: Announcement["audience"][] = ["الكل", "أساسى", "احترافى", "مؤسسى"];
@@ -24,7 +26,7 @@ const LEVELS = ["info", "success", "warning", "critical"] as const;
 // const empty = (): Announcement => ({ id: "an_" + hqUid(), title: "", body: "", audience: "الكل", level: "info", createdAt: hqToday(), active: true });
 
 const HqAnnouncements = () => {
-  const { data: announcementsRes } = useQuery({
+  const { data: announcementsRes,isPending } = useQuery({
     queryKey: ["announcements"],
     queryFn: () => getData("/announcements"),
   })
@@ -53,14 +55,19 @@ const HqAnnouncements = () => {
         closeEditAnnouncementModal();
       }} className="gap-2"><Plus className="w-4 h-4" />إعلان جديد</Button>
     }/>
+       {announcements.length > 0 ? (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {announcements.map((a: Announcement) => {
             return (
                 <HqAnnouncement a={a}/>
             )
         })}
-        {announcements.length === 0 && <div className="glass-card rounded-2xl p-10 text-center text-muted-foreground lg:col-span-2"><Megaphone className="w-8 h-8 mx-auto mb-2 opacity-40" />لا توجد إعلانات</div>}
-      </div>
+       
+      </div>):(isPending ? (
+          <CustomLoader/>
+        ) : announcements.length === 0 && 
+        <EmptyBox title="لا توجد إعلانات" icon={<Megaphone className="w-12 h-12" />} />
+       )}
       <NewAnnouncement/>
       {/* <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent dir="rtl">

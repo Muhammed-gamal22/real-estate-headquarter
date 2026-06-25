@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
+import { Building2, Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import NewCompany from "@/modals/NewCompany";
@@ -17,6 +17,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteData, getData, patchData } from "@/services/services";
 import { useCompanyStatusStore } from "@/store/services/company-status-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
+import EmptyBox from "@/customs/EmptyBox";
+import CustomLoader from "@/customs/CustomLoader";
 
 type User = {
   _id: string;
@@ -89,27 +91,32 @@ const columns: ColumnDef<any>[] = [
     accessorKey: "name",
     header: "الشركة",
     cell: ({ row }) => (
+      <div className="flex gap-4">
+        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.charAt(0)}</div>
       <div className="flex flex-col gap-2">
-        <div className="text-[19px]">{row.original.name}</div>
-        <div className="text-[16px] text-[#cecece]">{row.original.phone}</div>
+        <p className="font-medium">{row.original.name}</p>
+        <p className="text-xs text-muted-foreground">{row.original.commercial_register}</p>
+      </div>
       </div>
     ),
   },
 
   {
-    accessorKey: "email",
-    header: "البريد الالكتروني",
-  },
-  {
-    accessorKey: "address",
-    header: "العنوان",
+    accessorKey: "contact",
+    header: "التواصل",
+    cell:({row})=>(
+      <div className="flex flex-col gap-1">
+        <div className="text-xs">{row.original.email}</div>
+        <div className="text-xs text-muted-foreground" dir="ltr">{row.original.phone}</div>
+      </div>
+    )
   },
   {
     accessorKey: "package_name",
     header: "الباقة",
     cell:({row})=>(
-      <div className={`
-        px-1 text-center py-0.5 rounded-full border text-xs font-medium 
+      <span className={`
+        px-2.5 py-0.5 text-center rounded-full border text-xs font-medium 
         ${row.original.package === "1" 
           ? "bg-muted text-foreground border-border" : 
           row.original.package === "2" 
@@ -117,21 +124,21 @@ const columns: ColumnDef<any>[] = [
            row.original.package === "3"
            ? "bg-accent/10 text-accent border-accent/20" : 
            ""
-        }`}>{row.original.package_name}</div>
+        }`}>{row.original.package_name}</span>
     )
   },
   {
     accessorKey: "status_name",
     header: "الحالة",
     cell:({row})=>(
-        <div className={`px-1 text-center py-0.5 rounded-full border text-xs font-medium ${
+        <span  className={`px-2.5 py-0.5 text-center  rounded-full border text-xs font-medium ${
           row.original.status === "1" ? "bg-success/10 text-success border-success/20" : 
           row.original.status === "2" ? "bg-warning/10 text-warning border-warning/20" : 
           row.original.status === "3" ? "bg-destructive/10 text-destructive border-destructive/20" : 
           ""
         }`}>
           {row.original.status_name}
-        </div>
+        </span>
     )
   },
   {
@@ -229,13 +236,10 @@ useEffect(()=>{
         </Select>
       </div>}
       {isPending ? 
-       <div className="flex justify-center items-center">
-        <Loader />
-       </div>
+       <CustomLoader/>
       : companies.length === 0 ? 
-      <div className="flex justify-center items-center">
-        <p className="text-muted-foreground">لا توجد شركات</p>
-      </div>
+        <EmptyBox title="لا توجد شركات" icon={<Building2 
+          className="w-12 h-12" />} />
       : 
       <div className="glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">

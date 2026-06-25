@@ -55,7 +55,8 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
         status:"1",
         renewal_date:"",
         akar_number:"",
-        client_number:""
+        client_number:"",
+        commercial_register:0
       }
     });
     const onSubmit =  async(data:CompanyFormProps)=>{
@@ -76,7 +77,8 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
           status: company?.status || "1",
           renewal_date: company?.renewal_date || "",
           akar_number: company?.akar_number || "",
-          client_number: company?.client_number || ""
+          client_number: company?.client_number || "",
+          commercial_register: company?.commercial_register || 0
         })
       }else{
         form.reset({
@@ -88,7 +90,8 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
           status:"1",
           renewal_date:"",
           akar_number:"",
-          client_number:""
+          client_number:"",
+          commercial_register:0
         })
       }
     },[editing,company])
@@ -118,7 +121,12 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
               },
             }}
             placeholder="الهاتف" name="phone" />
-            <CustomInput rules={{required:"العنوان مطلوب"}} placeholder="العنوان" name="address" />
+            <CustomInput rules={{required:"السجل التجارى مطلوب"}}
+             type="number" placeholder="السجل التجارى" 
+             name="commercial_register" />
+              <div className="col-span-2">
+                <CustomInput rules={{required:"العنوان مطلوب"}} placeholder="العنوان" name="address" />
+              </div>
             <CustomInput rules={{required:"عدد العقارات مطلوب"}} type="number" placeholder="عدد العقارات" name="akar_number" />
             <CustomInput rules={{required:"عدد العملاء مطلوب"}} type="number" placeholder="عدد العملاء" name="client_number" />
             <div className="flex flex-col gap-4">

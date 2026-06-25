@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useCompanies } from "@/contexts/CompaniesContext";
 import { useHq } from "@/contexts/HqContext";
 import { Button } from "@/components/ui/button";
-import { Building2, DollarSign, LifeBuoy, TrendingUp, ArrowUpRight, AlertCircle } from "lucide-react";
+import { Building2, DollarSign, LifeBuoy, TrendingUp, ArrowUpRight, AlertCircle, BarChart3, PieChartIcon } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
   PieChart, Pie, Cell, Legend,
@@ -10,21 +10,23 @@ import {
 import HeaderCard from "@/components/HeaderCard";
 import { useQuery } from "@tanstack/react-query";
 import { getData } from "@/services/services";
+import CustomLoader from "@/customs/CustomLoader";
+import EmptyBox from "@/customs/EmptyBox";
 
 const HqOverview = () => {
   const navigate = useNavigate();
   const { companies, data } = useCompanies();
   const { invoices, tickets, plans } = useHq();
-  const {data: staticsRes} = useQuery({
+  const {data: staticsRes,isPending} = useQuery({
     queryKey: ['statics/line-chart'],
     queryFn: () => getData('/statics/line-chart')
   })
-  const {data: experimentalCompaniesRes} = useQuery({
+  const {data: experimentalCompaniesRes,isPending: isExperimentalCompaniesPending} = useQuery({
     queryKey: ['statics/experimental-companies'],
     queryFn: () => getData('/statics/experimental-companies')
   })
 
-  const {data: donateChartsRes} = useQuery({
+  const {data: donateChartsRes,isPending: isDonateChartsPending} = useQuery({
     queryKey: ['statics/donate-charts'],
     queryFn: () => getData('/statics/donate-charts')
   })
@@ -32,7 +34,7 @@ const HqOverview = () => {
     queryKey: ['statics/dashboard-kpi'],
     queryFn: () => getData('/statics/dashboard-kpi')
   })
-  const {data: latestCompaniesRes} = useQuery({
+  const {data: latestCompaniesRes,isPending: isLatestCompaniesPending} = useQuery({
     queryKey: ['statics/latest-companies'],
     queryFn: () => getData('/statics/latest-companies')
   })
@@ -45,19 +47,17 @@ const HqOverview = () => {
   const unpaidInvoices = unpaidInvoicesRes?.unpaidInvoices || []
 
   
-  
   const revenueTrend = staticsRes?.data?.chartStatics || []
   const donateCharts = donateChartsRes?.packages || []
   const stats = dashboardKpiRes?.data?.dashboardKPI || []
   const companiesCount = experimentalCompaniesRes?.companiesCount || 0
-  const overdue = invoices.filter(i => i.status === "متأخرة" || i.status === "معلقة").reduce((s, i) => s + i.amount, 0);
-  const trialing = companies.filter(c => c.subscriptionStatus === "تجريبى").length;
+  const latestCompanies = latestCompaniesRes?.data?.companies || []
   const planDist = donateCharts.map(p => ({
     name: p.label,
     value: p.value,
   }));
   const COLORS = ["hsl(215 80% 55%)", "hsl(30 85% 55%)", "hsl(280 60% 55%)"];
-  console.log('latestCompaniesRes', latestCompaniesRes);
+  console.log('latestCompaniesRes', unpaidInvoices);
 
   // const stats = [
   //   { label: "الإيرادات الشهرية (MRR)", value: `${mrr.toLocaleString()} ر.س`, icon: DollarSign, 
@@ -95,25 +95,30 @@ const HqOverview = () => {
         <div className="glass-card rounded-2xl p-5 lg:col-span-2">
           <h3 className="font-heading font-semibold mb-4">تطور الإيرادات الشهرية</h3>
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={revenueTrend}>
+            {revenueTrend.length > 0 ? <LineChart data={revenueTrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
               <XAxis dataKey="m" stroke="hsl(var(--muted-foreground))" />
               <YAxis stroke="hsl(var(--muted-foreground))" />
               <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
               <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 4 }} />
-            </LineChart>
+            </LineChart>:isPending ? <CustomLoader/> : 
+             revenueTrend.length === 0 ? <EmptyBox title="لا توجد بيانات" icon={<BarChart3 
+              className="w-12 h-12" />} /> : null
+            }
           </ResponsiveContainer>
         </div>
         <div className="glass-card rounded-2xl p-5">
           <h3 className="font-heading font-semibold mb-4">توزيع الباقات</h3>
           <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
+            {planDist.length > 0 ? <PieChart>
               <Pie data={planDist} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
                 {planDist.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
               </Pie>
               <Legend />
               <Tooltip />
-            </PieChart>
+            </PieChart> : isDonateChartsPending ? <CustomLoader/> : 
+             planDist.length === 0 ? <EmptyBox title="لا توجد بيانات" icon={<PieChartIcon 
+              className="w-12 h-12" />} /> : null}
           </ResponsiveContainer>
         </div>
       </div>
@@ -125,7 +130,8 @@ const HqOverview = () => {
             <Button variant="ghost" size="sm" onClick={() => navigate("/hq/companies")}>عرض الكل</Button>
           </div>
           <div className="space-y-2">
-            {latestCompaniesRes?.data?.companies?.map(c => (
+            { latestCompanies.length > 0 ? 
+            latestCompanies?.map(c => (
               <div key={c.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">
@@ -141,7 +147,13 @@ const HqOverview = () => {
                   <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.package_name}</span>
                 </div>
               </div>
-            ))}
+            )) : isLatestCompaniesPending ? <CustomLoader/> : 
+             latestCompanies.length === 0 ?
+            <EmptyBox 
+            title="لا توجد بيانات" 
+            icon={<Building2 className="w-12 h-12" />
+
+            } /> : null}
           </div>
         </div>
         <div className="glass-card rounded-2xl p-5">
@@ -152,10 +164,10 @@ const HqOverview = () => {
           <ul className="space-y-3 text-sm">
             <li className="p-3 rounded-lg bg-warning/10 border border-warning/20">
               <p className="font-medium">فواتير متأخرة</p>
-              <p className="text-xs text-muted-foreground mt-1">إجمالى {unpaidInvoices.toLocaleString()} ر.س تحتاج متابعة.</p>
+              <p className="text-xs text-muted-foreground mt-1">إجمالى {  unpaidInvoices?.toLocaleString() ?? 0} ر.س تحتاج متابعة.</p>
             </li>
             <li className="p-3 rounded-lg bg-info/10 border border-info/20">
-              <p className="font-medium">{companiesCount} شركات فى تجربة</p>
+              <p className="font-medium">{companiesCount } شركات فى تجربة</p>
               <p className="text-xs text-muted-foreground mt-1">فرصة لتحويلهم إلى مشتركين.</p>
             </li>
             {/* <li className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">

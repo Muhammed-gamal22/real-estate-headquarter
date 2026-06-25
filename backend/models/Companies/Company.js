@@ -23,6 +23,7 @@ const CompanySchema = new mongoose.Schema({
     address:{type: String,required:true},
     logo:{type:String,select:false},
     package:{type:String,required:true},
+    commercial_register:{type:Number,required:[true, "Commercial register is required"]},
     status:{type:String,required:true},
     renewal_date:{type:Date,required:true},
     akar_number:{type:String,required:true},

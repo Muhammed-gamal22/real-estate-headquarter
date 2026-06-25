@@ -4,7 +4,7 @@ import HeaderCard from "@/components/HeaderCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign, Loader } from "lucide-react";
+import { Plus, FileText, Trash2, CheckCircle, XCircle, DollarSign, Loader, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import CustomTable from "@/customs/CustomTable";
 import { ColumnDef } from "@tanstack/react-table";
@@ -16,6 +16,8 @@ import { useCompanyStore } from "@/store/services/companies-store";
 import useModalStore from "@/store/modal-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
 import { useInvoiceStatusStore } from "@/store/services/invoice-status-store";
+import EmptyBox from "@/customs/EmptyBox";
+import CustomLoader from "@/customs/CustomLoader";
 const statusColor: Record<Invoice["status"], string> = {
   "مدفوعة": "bg-success/10 text-success border-success/20",
   "معلقة": "bg-warning/10 text-warning border-warning/20",
@@ -94,10 +96,16 @@ const HqBilling = () => {
     {
       accessorKey: "package",
       header: "الباقة",
+      cell:({row})=>{
+        return <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{row.original.package}</span>
+      }
     },
     {
       accessorKey: "amount",
       header: "القيمة",
+      cell:({row})=>{
+        return <span className="font-semibold">{row.original.amount}  ر.س</span>
+      }
     },
     
     {
@@ -105,7 +113,7 @@ const HqBilling = () => {
       header: "تاريخ الإصدار",
       cell:({row})=>{
         const d = row.original.issue_date;
-        return d ? new Date(d).toLocaleDateString('ar-SA') : '-';
+        return d ? <span className="text-sm">{new Date(d).toLocaleDateString('ar-SA')}</span> : <span className="text-sm">-</span>;
       }
     },
     {
@@ -113,14 +121,14 @@ const HqBilling = () => {
       header: "تاريخ الاستحقاق",
       cell:({row})=>{
         const d = row.original.due_date;
-        return d ? new Date(d).toLocaleDateString('ar-SA') : '-';
+        return d ? <span className="text-sm">{new Date(d).toLocaleDateString('ar-SA')}</span> : <span className="text-sm">-</span>;
       }
     },
     {
       accessorKey: "status",
       header: "الحالة",
         cell:({row})=>(
-        <div className={`px-1 text-center py-0.5 rounded-full border text-xs font-medium ${
+        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
           row.original.status === "مدفوعة" ? "bg-success/10 text-success border-success/20" : 
           row.original.status === "معلقة" ? "bg-warning/10 text-warning border-warning/20" : 
           row.original.status === "متأخرة" ? "bg-destructive/10 text-destructive border-destructive/20" : 
@@ -128,7 +136,7 @@ const HqBilling = () => {
           ""
         }`}>
           {row.original.status}
-        </div>
+        </span>
     )
     },
     {
@@ -185,7 +193,8 @@ const HqBilling = () => {
           </div>
         ))}
       </div>
-        {invoices.length > 0 ? <>
+      {invoices.length > 0 ? (
+        <>
       <div className="glass-card rounded-2xl p-4 mb-5 flex flex-wrap gap-3">
         {/* <SelectBox
           options={companies.map(c => ({ label: c, value: c }))}
@@ -208,12 +217,7 @@ const HqBilling = () => {
           </SelectContent>
         </Select>
       </div>
-          {isPending ? 
-             <div className="flex justify-center items-center">
-              <Loader />
-             </div>
-            : 
-        <div className="glass-card rounded-2xl overflow-hidden">
+      <div className="glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
             <CustomTable 
             data={invoices} 
@@ -225,12 +229,20 @@ const HqBilling = () => {
             totalPages={totalPages} 
             pageIndex={pageIndex}
           />
+          
             </div>
-            </div>
-            }
-            </>:<div className="flex justify-center items-center">
-              <p>لا توجد فواتير</p>
-            </div>}
+     </div>
+        </>
+       )  : isPending ? <CustomLoader/> :  invoices.length === 0 ? (
+        <EmptyBox title="لا توجد اشتراكات" icon={
+          <Receipt className="w-12 h-12" />
+        } />
+      ) : null}
+        
+            
+    
+      
+            
             
       {/* <div className="glass-card rounded-2xl overflow-hidden">
         <table className="w-full text-sm">

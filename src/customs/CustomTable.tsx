@@ -54,6 +54,7 @@ import CustomButton from "./Button";
         },
       },
       manualPagination: true,
+      
       manualSorting: false,
       pageCount: totalPages,
       enableRowSelection: true,
@@ -64,7 +65,7 @@ import CustomButton from "./Button";
   
     return (
       <div className="space-y-4">
-        <table className="w-full border">
+        <table className="w-full border-none">
           <thead className="bg-muted/50 text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -109,7 +110,7 @@ import CustomButton from "./Button";
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
-                      className="border p-3"
+                      className="border-b p-3"
                     >
                       {flexRender(
                         cell.column.columnDef.cell,

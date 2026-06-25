@@ -49,13 +49,16 @@ const SelectBox = (props:Props) => {
                         <SelectValue placeholder={props.placeholder}/>
                         </SelectTrigger>
 
-                        <SelectContent className="border-primary font-medium gap-2 bg-white shadow-lg text-primary rounded-2xl w-[300px] p-1">
+                        <SelectContent className="border-primary 
+                        font-medium gap-2 bg-white shadow-lg text-primary 
+                        rounded-2xl w-[300px] p-1">
                         {props.options.map((option: Option) => (
                             <SelectItem
                             onClick={() => onChange(option.value)}
                             key={option.value}
                             value={option.value}
-                            className="hover:bg-primary rounded-2xl cursor-pointer p-2 hover:text-white"
+                            className="hover:bg-primary 
+                            rounded-2xl cursor-pointer p-2 hover:text-white"
                             >
                             {option.label}
                             </SelectItem>

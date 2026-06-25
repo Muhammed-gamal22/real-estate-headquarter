@@ -6,7 +6,7 @@ const { issueAndDueDatesValidation } = require("../../utils/helpers");
 exports.addInvoice = catchAsync(async (req,res)=>{
   issueAndDueDatesValidation(req,res);
  const invoice = await Invoice.create({
-  invoice_id: "INV-" + (await Invoice.countDocuments()),
+  invoice_id: "INV-00" + (await Invoice.countDocuments() + 1),
   company_name: req.body.company_name,
   package: req.body.package,
   amount: req.body.amount,
