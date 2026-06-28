@@ -6,6 +6,9 @@ const globalAppError =  require("./controller/errorController")
 const packagesRouter = require("./routes/Packages/packagesRouter")
 const announcementsRouter = require("./routes/Announcements/announcementRouter")
 const staticsRouter = require("./routes/Statics/staticsRouter")
+const userRouter = require("./routes/Users/userRouter")
+const { protect } = require("./controller/User/userController")
+
 const app = express();
 const cors = require("cors");
 app.use(express.json());
@@ -16,15 +19,16 @@ app.use(cors());
 //       credentials: true,
 //     })
 //   );
-app.use("/invoices",invoiceRouter)
-app.use("/announcements",announcementsRouter)
-app.use("/companies",companyRouter);
-app.use("/packages",companyPackagesRouter)
-app.use("/status",companyStatusRouter)
-app.use("/all-packages",packagesRouter)
-app.use("/statics",staticsRouter)
+app.use("/users",userRouter)
+app.use("/invoices",protect,invoiceRouter)
+app.use("/announcements",protect,announcementsRouter)
+app.use("/companies",protect,companyRouter);
+app.use("/packages",protect,companyPackagesRouter)
+app.use("/status",protect,companyStatusRouter)
+app.use("/all-packages",protect,packagesRouter)
+app.use("/statics",protect,staticsRouter)
 
-app.use((req,next)=>{
+app.use((req,res,next)=>{
 next(new AppError(`can't find ${req.originalUrl} on this server`,404));
 })
 app.use(globalAppError)

@@ -16,6 +16,7 @@ import HqSettings from "./pages/hq/HqSettings";
 import NotFound from "./pages/NotFound";
 import PagesLayoutWrapper from "./Layouts/PagesLayoutWrapper";
 import PackagesDataLayout from "./Layouts/PackagesDataLayout";
+import Login from "./pages/auth/login";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
+              <Route path="/login" element={<Login />} />
             <Route path="/hq/*" 
             element={<PagesLayoutWrapper />}>
                   <Route index element={<HqOverview />} />
