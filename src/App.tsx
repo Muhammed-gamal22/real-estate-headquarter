@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { CompaniesProvider } from "@/contexts/CompaniesContext";
 import { HqProvider } from "@/contexts/HqContext";
 import HqOverview from "./pages/hq/HqOverview";
@@ -17,11 +17,17 @@ import NotFound from "./pages/NotFound";
 import PagesLayoutWrapper from "./Layouts/PagesLayoutWrapper";
 import PackagesDataLayout from "./Layouts/PackagesDataLayout";
 import Login from "./pages/auth/login";
+import { useState } from "react";
+import { useTokenStore } from "./store/services/token-store";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
+const App = () => {
+  const { token } = useTokenStore();
+  const isAuthenticated = !!token;
+ 
+  return(
+      <QueryClientProvider client={queryClient}>
     <CompaniesProvider>
       <HqProvider>
         <TooltipProvider>
@@ -29,9 +35,9 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              <Route path="/login" element={<Login />} />
+              <Route path="/" element={isAuthenticated ? <Navigate to="/hq" /> : <Login />} />
             <Route path="/hq/*" 
-            element={<PagesLayoutWrapper />}>
+            element={isAuthenticated ? <PagesLayoutWrapper /> : <Navigate to="/" />}>
                   <Route index element={<HqOverview />} />
                   <Route path="companies" element={
                     <PackagesDataLayout>
@@ -52,6 +58,7 @@ const App = () => (
       </HqProvider>
     </CompaniesProvider>
   </QueryClientProvider>
-);
+  )
+}
 
 export default App;

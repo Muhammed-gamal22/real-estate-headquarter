@@ -10,6 +10,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useMutation } from "@tanstack/react-query";
+import { postData } from "@/services/services";
+import { useNavigate } from "react-router-dom";
+import { useTokenStore } from "@/store/services/token-store";
+import { toast } from "sonner";
+import { AxiosError } from "axios";
+import { ErrorResponse } from "@/types";
 
 type LoginForm = {
   email: string;
@@ -17,6 +24,22 @@ type LoginForm = {
 };
 
 export default function Login() {
+  const navigate = useNavigate();
+  const { setToken } = useTokenStore();
+  const { mutate ,isPending} = useMutation({
+    mutationFn: async (data: LoginForm) => postData("/users/login", data),
+    onSuccess: (response) => {
+      localStorage.setItem("token", response.token);
+       if(response.token){
+        setToken(response.token);
+        navigate("/hq");
+       }
+      
+    },
+    onError: (error: AxiosError<ErrorResponse>) => {
+        toast.error(error?.response?.data?.message || error.message);
+    },
+  });
   const {
     register,
     handleSubmit,
@@ -29,23 +52,21 @@ export default function Login() {
   });
 
   const onSubmit = async (data: LoginForm) => {
-    console.log(data);
-
-    // await login(data)
+    await mutate(data);
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="space-y-2 text-center">
-          <CardTitle className="text-3xl font-bold">
-            Headquarter Login
+          <CardTitle className="text-3xl flex flex-col items-center justify-center font-bold">
+            <img
+              src="/akar.png"
+              alt="Logo"
+              className="h-20 w-20 object-contain"
+            />
+            <h2>Headquarter Login</h2>
           </CardTitle>
-
-          <CardDescription>
-            Sign in to your Headquarter account to manage companies, monitor
-            performance, and control your organization from one place.
-          </CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -54,18 +75,18 @@ export default function Login() {
             className="space-y-5"
           >
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">البريد الإلكتروني</Label>
 
               <Input
                 id="email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder="البريد الإلكتروني"
                 {...register("email", {
-                  required: "Email is required",
+                  required: "البريد الإلكتروني مطلوب",
                   pattern: {
                     value:
                       /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Please enter a valid email address",
+                    message: "الرجاء إدخال بريد إلكتروني صالح",
                   },
                 })}
               />
@@ -78,18 +99,17 @@ export default function Login() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-
+              <Label htmlFor="password">كلمة المرور</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder="كلمة المرور"
                 {...register("password", {
-                  required: "Password is required",
+                  required: "كلمة المرور مطلوبة",
                   minLength: {
                     value: 6,
                     message:
-                      "Password must be at least 6 characters",
+                      "كلمة المرور يجب أن تكون على الأقل 6 أحرف",
                   },
                 })}
               />
@@ -106,7 +126,7 @@ export default function Login() {
               className="w-full"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Signing In..." : "Sign In"}
+              {isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
             </Button>
           </form>
         </CardContent>
