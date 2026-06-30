@@ -24,7 +24,8 @@ const userSchema = new mongoose.Schema({
     },
     role:{
         type:String,
-        default:"headquarter"
+        default:"super-admin",
+        enum:["super-admin", "admin"]
     }
 });
 userSchema.pre("save", async function() {

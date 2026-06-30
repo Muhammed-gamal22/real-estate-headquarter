@@ -19,7 +19,7 @@ const CompanySchema = new mongoose.Schema({
             /^\+?[1-9]\d{7,14}$/,
             "Invalid phone number"
         ]
-        },
+    },
     address:{type: String,required:true},
     logo:{type:String,select:false},
     package:{type:String,required:true},

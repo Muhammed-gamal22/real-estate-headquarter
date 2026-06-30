@@ -70,3 +70,8 @@ export interface Announcement {
     is_active:boolean;
     created_at:string;
 }
+
+export interface ErrorResponse {
+  status: string;
+  message: string;
+}
