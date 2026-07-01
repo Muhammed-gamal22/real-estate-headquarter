@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useHq } from "@/contexts/HqContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +46,14 @@ type User = {
 // };
 const HqCompanies = () => {
   const {openModal,} = useModalStore()
+
+ 
+
+const packageStyles = {
+  "أساسى": "bg-muted text-foreground border-border",
+  "إحترافى": "bg-info/10 text-info border-info/20",
+  "مؤسسى": "bg-accent/10 text-accent border-accent/20",
+};
   const [pageIndex,setPageIndex] = useState(0)
   const [isEditing,setIsEditing] = useState(false)
   const [q, setQ] = useState("");
@@ -92,7 +99,7 @@ const columns: ColumnDef<any>[] = [
     header: "الشركة",
     cell: ({ row }) => (
       <div className="flex gap-4">
-        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.charAt(0)}</div>
+        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.trim().charAt(0)}</div>
       <div className="flex flex-col gap-2">
         <p className="font-medium">{row.original.name}</p>
         <p className="text-xs text-muted-foreground">{row.original.commercial_register}</p>
@@ -112,20 +119,17 @@ const columns: ColumnDef<any>[] = [
     )
   },
   {
-    accessorKey: "package_name",
+    accessorKey: "package",
     header: "الباقة",
-    cell:({row})=>(
+    cell:({row})=>{
+      const pkg = row.original.package?.trim();
+      return (
       <span className={`
-        px-2.5 py-0.5 text-center rounded-full border text-xs font-medium 
-        ${row.original.package === "1" 
-          ? "bg-muted text-foreground border-border" : 
-          row.original.package === "2" 
-          ? "bg-info/10 text-info border-info/20" : 
-           row.original.package === "3"
-           ? "bg-accent/10 text-accent border-accent/20" : 
-           ""
-        }`}>{row.original.package_name}</span>
+        px-2.5 py-0.5 text-center rounded-full border text-xs font-medium ${
+         packageStyles[pkg] || ""
+        } `}>{row.original.package}</span>
     )
+  }
   },
   {
     accessorKey: "status_name",
@@ -224,7 +228,7 @@ useEffect(()=>{
           <SelectTrigger className="w-40"><SelectValue placeholder="الباقة" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">كل الباقات</SelectItem>
-            {packageData.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+            {packageData.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>

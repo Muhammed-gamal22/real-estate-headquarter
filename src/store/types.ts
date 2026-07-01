@@ -4,8 +4,8 @@ export interface CompanyStatusStoreProps{
     setStatusData:(state:companyStatus[])=>void;
 }
 export interface CompanyPackageStoreProps{
-    packageData:CompanyPackage[];
-    setPackageData:(state:CompanyPackage[])=>void;
+    packageData:string[];
+    setPackageData:(state:string[])=>void;
 }
 
 export interface Companines{
@@ -19,4 +19,9 @@ export interface InvoiceStatusStoreProps{
 export interface CompaniesDataStoreProps{
     companiesData:CompanyFormProps[];
     setCompaniesData:(state:CompanyFormProps[])=>void;
+}
+export interface TokenStoreProps{
+    token:string|null;
+    setToken:(token:string|null)=>void;
+    removeToken:()=>void;
 }

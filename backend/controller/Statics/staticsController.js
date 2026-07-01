@@ -66,11 +66,11 @@ exports.getDonateChartsStatics = catchAsync(async (req, res) => {
         label: {
           $switch: {
             branches: [
-              { case: { $eq: ["$_id", "1"] }, then: "أساسي" },
-              { case: { $eq: ["$_id", "2"] }, then: "احترافي" },
-              { case: { $eq: ["$_id", "3"] }, then: "مؤسسي" }
+              { case: { $eq: ["$_id", "أساسى"] }, then: "أساسى" },
+              { case: { $eq: ["$_id", "إحترافى"] }, then: "إحترافى" },
+              { case: { $eq: ["$_id", "مؤسسى "] }, then: "مؤسسى" }
             ],
-            default: "غير معروف"
+            default: "غير محدد"
           }
         },
         value: "$count"
@@ -87,38 +87,26 @@ exports.getDonateChartsStatics = catchAsync(async (req, res) => {
   });
 });
 exports.getDashboardKPI = catchAsync(async(req, res) => {
-    const  [monthlyRevenue] = await Invoice.aggregate([
-    {
-    $match: {
-        $expr: {
-        $and: [
-            { 
-                $eq: [{ $year: "$issue_date" }, 
-                { $year: new Date() }] 
-            },
-            { 
-                $eq: [{ $month: "$issue_date" },
-                 { $month: new Date() }] 
-            }
-        ]
-        }
-    }
-    },
+       const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+      const [monthlyRevenue] = await Invoice.aggregate([
         {
-            $group: {
-                _id: null,
-                revenue: {
-                    $sum: "$amount"
-                }
-            }
+          $match: {
+            issue_date: {
+              $gte: startOfMonth,
+              $lt: startOfNextMonth,
+            },
+          },
         },
         {
-            $project: {
-                _id: 0
-            }
-        }
-    ]);
-
+          $group: {
+            _id: null,
+            revenue: { $sum: "$amount" },
+          },
+        },
+      ]);
     const [companyStats] = await Company.aggregate([
      {
         $facet: {

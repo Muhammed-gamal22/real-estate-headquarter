@@ -5,6 +5,7 @@ import {
   Activity, Settings, ChevronLeft, Crown, LogOut,
 } from "lucide-react";
 import akar from "/akar.png";
+import { useTokenStore } from "@/store/services/token-store";
 
 const items = [
   { icon: LayoutDashboard, label: "نظرة عامة", path: "" },
@@ -20,6 +21,7 @@ const items = [
 const HqSidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
+  const { removeToken } = useTokenStore();
   const { pathname } = useLocation();
   const base = "/hq";
 
@@ -57,9 +59,14 @@ const HqSidebar = () => {
       </button>
 
       <div className="px-3 py-4 border-t border-sidebar-border">
-        <button onClick={() => navigate("/")} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-colors">
+        <button onClick={() => {
+          removeToken();
+          navigate("/")
+          localStorage.clear();
+        
+        }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-colors">
           <LogOut className="w-5 h-5 shrink-0" />
-          {!collapsed && <span>الخروج للموقع</span>}
+          {!collapsed && <span>الخروج</span>}
         </button>
       </div>
     </aside>

@@ -46,7 +46,6 @@ export interface companyStatus{
     value:string;
 }
 export interface CompanyPackage{
-    id:number;
     label:string ;
     value:string;
 }
@@ -69,4 +68,9 @@ export interface Announcement {
     announce_level:string;
     is_active:boolean;
     created_at:string;
+}
+
+export interface ErrorResponse {
+  status: string;
+  message: string;
 }

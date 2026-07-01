@@ -1,6 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { useCompanies } from "@/contexts/CompaniesContext";
-import { useHq } from "@/contexts/HqContext";
 import { Button } from "@/components/ui/button";
 import { Building2, DollarSign, LifeBuoy, TrendingUp, ArrowUpRight, AlertCircle, BarChart3, PieChartIcon } from "lucide-react";
 import {
@@ -15,8 +13,6 @@ import EmptyBox from "@/customs/EmptyBox";
 
 const HqOverview = () => {
   const navigate = useNavigate();
-  const { companies, data } = useCompanies();
-  const { invoices, tickets, plans } = useHq();
   const {data: staticsRes,isPending} = useQuery({
     queryKey: ['statics/line-chart'],
     queryFn: () => getData('/statics/line-chart')
@@ -135,7 +131,7 @@ const HqOverview = () => {
               <div key={c.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">
-                    {c.name.charAt(0)}
+                    {c.name.trim().charAt(0)}
                   </div>
                   <div>
                     <p className="text-sm font-medium">{c.name}</p>
@@ -143,8 +139,9 @@ const HqOverview = () => {
                   </div>
                 </div>
                 <div className="text-left">
-                  <p className="text-xs text-muted-foreground">{new Date(c.renewal_date).toLocaleDateString('ar-EG')}</p>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.package_name}</span>
+                  <p className="text-xs text-muted-foreground">{
+                  new Date(c.renewal_date).toLocaleDateString('ar-EG')}</p>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{c.package}</span>
                 </div>
               </div>
             )) : isLatestCompaniesPending ? <CustomLoader/> : 
@@ -164,7 +161,7 @@ const HqOverview = () => {
           <ul className="space-y-3 text-sm">
             <li className="p-3 rounded-lg bg-warning/10 border border-warning/20">
               <p className="font-medium">فواتير متأخرة</p>
-              <p className="text-xs text-muted-foreground mt-1">إجمالى {  unpaidInvoices?.toLocaleString() ?? 0} ر.س تحتاج متابعة.</p>
+              <p className="text-xs text-muted-foreground mt-1">إجمالى { unpaidInvoices?.toLocaleString() || "0"} ر.س تحتاج متابعة.</p>
             </li>
             <li className="p-3 rounded-lg bg-info/10 border border-info/20">
               <p className="font-medium">{companiesCount } شركات فى تجربة</p>

@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from "react";
-import { useHq, type Invoice } from "@/contexts/HqContext";
 import HeaderCard from "@/components/HeaderCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -14,16 +13,9 @@ import SelectBox from "@/customs/SelectBox";
 import NewInvoice from "@/modals/NewInvoice";
 import { useCompanyStore } from "@/store/services/companies-store";
 import useModalStore from "@/store/modal-store";
-import { useCompanyPackageStore } from "@/store/services/company-package-store";
 import { useInvoiceStatusStore } from "@/store/services/invoice-status-store";
 import EmptyBox from "@/customs/EmptyBox";
 import CustomLoader from "@/customs/CustomLoader";
-const statusColor: Record<Invoice["status"], string> = {
-  "مدفوعة": "bg-success/10 text-success border-success/20",
-  "معلقة": "bg-warning/10 text-warning border-warning/20",
-  "متأخرة": "bg-destructive/10 text-destructive border-destructive/20",
-  "ملغاة": "bg-muted text-muted-foreground border-border",
-};
 
 const HqBilling = () => {
   const [statusFilter, setStatusFilter] = useState("all");
