@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -26,7 +27,9 @@ const userSchema = new mongoose.Schema({
         type:String,
         default:"super-admin",
         enum:["super-admin", "admin"]
-    }
+    },
+    passwordResetToken: String,
+    passwordResetExpires: Date
 });
 userSchema.pre("save", async function() {
     if (!this.isModified("password")) return;
@@ -34,6 +37,13 @@ userSchema.pre("save", async function() {
 });
 userSchema.methods.comparePassword = async function(candidatePassword, userPassword) {
     return await bcrypt.compare(candidatePassword, userPassword);
+};
+userSchema.methods.createPasswordResetToken = function() {
+     const resetToken = crypto.randomBytes(32).toString('hex');
+     this.passwordResetToken  = crypto.createHash("sha256").update(resetToken).digest("hex"); 
+     this.passwordResetExpires = Date.now() + 10 * 60 * 1000; 
+     return resetToken;
+
 };
 const User = mongoose.model("User", userSchema);
 module.exports = User;
