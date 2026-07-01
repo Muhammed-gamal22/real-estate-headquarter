@@ -21,6 +21,7 @@ const CompanySchema = new mongoose.Schema({
         ]
     },
     address:{type: String,required:true},
+    
     logo:{type:String,select:false},
     package:{type:String,required:true},
     commercial_register:{type:Number,required:[true, "Commercial register is required"]},
@@ -37,12 +38,6 @@ const CompanySchema = new mongoose.Schema({
         virtuals:true
     }
 });
-
-CompanySchema.virtual("package_name").get(function(){
-    if(this.package === "1") return "أساسى"
-    if(this.package === "2") return "إحترافى"
-    if(this.package === "3") return "مؤسسى"
-})
 CompanySchema.virtual("status_name").get(function(){
     if(this.status === "1") return "نشط"
     if(this.status === "2") return "تجريبى"

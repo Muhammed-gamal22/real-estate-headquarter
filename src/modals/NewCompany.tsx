@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import useModalStore from "@/store/modal-store";
 import CustomInput from "@/customs/Input";
 import { FormProvider, useForm } from "react-hook-form";
-import { CompanyFormProps, companyStatus } from "@/types";
+import { CompanyFormProps, CompanyPackage, companyStatus } from "@/types";
 import SelectBox from "@/customs/SelectBox";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {getData, patchData, postData, putData} from "@/services/services"
@@ -51,7 +51,7 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
         email:"",
         phone:"",
         address:"",
-        package:"1",
+        package:"أساسى",
         status:"1",
         renewal_date:"",
         akar_number:"",
@@ -86,7 +86,7 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
           email:"",
           phone:"",
           address:"",
-          package:"1",
+          package:"أساسى",
           status:"1",
           renewal_date:"",
           akar_number:"",
@@ -134,7 +134,9 @@ const NewCompany = ({editing,companyId}:NewCompanyProps)=>{
             <SelectBox 
               rules={{required:"الباقة مطلوب"}}
               placeholder="الباقة" 
-              name="package" options={packageData} />
+              name="package" 
+              options={packageData.map((pkg) => ({value:pkg,label:pkg}))} 
+              />
             </div>
             <div className="flex flex-col gap-4">
             <Label>اختر حالة الاشتراك</Label>

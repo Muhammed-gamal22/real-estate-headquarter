@@ -1,4 +1,5 @@
 const Company = require('../../models/Companies/Company');
+const Package = require('../../models/Packages/Package');
 const catchAsync = require('../../utils/catchAsync');
  exports.addCompany = catchAsync(async (req,res)=>{
     const company = await Company.create(req.body);
@@ -48,39 +49,6 @@ exports.getCompanies= async (req,res)=>{
      }
 }
 
-exports.getCompanyPackages = (req,res)=>{
-    
-  try{
-    const packages = [
-        {
-          id: 1,
-          label: "أساسى",
-          value:"1"
-        },
-        {
-          id: 2,
-          label: "إحترافى",
-          value: "2"
-        },
-        {
-          id: 2,
-          label: "مؤسسى",
-          value: "3"
-        }
-        
-      ];
-    res.status(200).json({
-       data:{
-        packages
-       }
-    })
-  }catch(error){
-    res.status(400).json({
-        status:"failed",
-        message:error
-    })
-  }
-}
 exports.getCompanyStatus = (req,res)=>{
     const CompanyStatus=[
         {
@@ -163,3 +131,12 @@ exports.updateCompanyStatus = catchAsync(async (req,res)=>{
 })
 
 
+exports.getCompanyPackages = catchAsync(async (req,res)=>{
+   const companyPackages = await Package.find();
+   const packages = companyPackages.map(package => package.package_name)
+   res.status(200).json({
+    data:{
+        packages
+    }
+   })
+})

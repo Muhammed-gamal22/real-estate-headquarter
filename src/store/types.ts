@@ -4,8 +4,8 @@ export interface CompanyStatusStoreProps{
     setStatusData:(state:companyStatus[])=>void;
 }
 export interface CompanyPackageStoreProps{
-    packageData:CompanyPackage[];
-    setPackageData:(state:CompanyPackage[])=>void;
+    packageData:string[];
+    setPackageData:(state:string[])=>void;
 }
 
 export interface Companines{

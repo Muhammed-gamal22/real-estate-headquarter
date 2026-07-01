@@ -8,7 +8,7 @@ import SelectBox from '@/customs/SelectBox'
 import ModalLayout from '@/Layouts/ModalLayout'
 import { getData, patchData, postData } from '@/services/services'
 import useModalStore from '@/store/modal-store'
-import { Announcement } from '@/types'
+import { Announcement } from '@/types' 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useEffect } from 'react'
@@ -109,7 +109,7 @@ const NewAnnouncement = () => {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <SelectBox
-                options={packages.map((pkg:any) => ({value: pkg.value, label: pkg.label}))}
+                options={packages.map((pkg) => ({value: pkg, label: pkg}))}
                 placeholder='الجمهور المستهدف'
                 name="announce_target_audience"
                 rules={{required:"الجمهور المستهدف مطلوب"}}
@@ -117,7 +117,7 @@ const NewAnnouncement = () => {
               </div>
               <div className="space-y-2">
                 <SelectBox
-                options={levels.map((level:any) => ({value: level, label: level}))}
+                options={levels.map((level) => ({value: level, label: level}))}
                 placeholder='المستوى'
                 name="announce_level"
                 rules={{required:"المستوى مطلوب"}}

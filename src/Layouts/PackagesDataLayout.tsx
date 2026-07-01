@@ -10,6 +10,7 @@ const { data: packagesRes } = useQuery({
     queryFn: () => getData("/packages")
 });
 const packages = packagesRes?.data?.packages ?? [];
+
     useEffect(()=>{
 if(packages.length  > 0) {
   setPackageData(packages)

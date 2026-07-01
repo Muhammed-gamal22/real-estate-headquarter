@@ -29,7 +29,7 @@ const NewInvoice = () => {
         defaultValues: {
             invoice_id: '',
             company_name: '',
-            package:"",
+            package:"أساسى",
             amount: 0,
             issue_date: '',
             due_date: '',
@@ -64,8 +64,8 @@ const NewInvoice = () => {
             <Label>الباقة</Label>
             <SelectBox
               options={packageData.map((packageItem) => ({ 
-                value: packageItem.label, 
-                label: packageItem.label
+                value: packageItem, 
+                label: packageItem
               }))}
               rules={{required: "الباقة مطلوبة"}}
               name="package"
@@ -142,7 +142,7 @@ const NewInvoice = () => {
             </div>
           </div>
           <DialogFooter className='mt-4 flex gap-4'>
-            <Button variant="outline" onClick={() => {}}>إلغاء</Button>
+            <Button variant="outline" type="button" >إلغاء</Button>
             <Button type="submit">إصدار</Button>
           </DialogFooter>
           </form>

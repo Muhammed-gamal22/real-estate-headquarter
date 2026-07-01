@@ -3,8 +3,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { CompaniesProvider } from "@/contexts/CompaniesContext";
-import { HqProvider } from "@/contexts/HqContext";
 import HqOverview from "./pages/hq/HqOverview";
 import HqCompanies from "./pages/hq/HqCompanies";
 import HqBilling from "./pages/hq/HqBilling";
@@ -28,8 +26,6 @@ const App = () => {
  
   return(
       <QueryClientProvider client={queryClient}>
-    <CompaniesProvider>
-      <HqProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -55,8 +51,6 @@ const App = () => {
             </Routes>
           </BrowserRouter>
         </TooltipProvider>
-      </HqProvider>
-    </CompaniesProvider>
   </QueryClientProvider>
   )
 }

@@ -10,7 +10,7 @@ async function createHeadquarter() {
   await connectDB();
 
   const exists = await User.findOne({
-    email: "admin123@headquarter.com",
+    email: "admin@headquarter.com",
   });
 
   if (exists) {
@@ -20,7 +20,7 @@ async function createHeadquarter() {
 
   await User.create({
     name: "Headquarter Admin",
-    email: "admin123@headquarter.com",
+    email: "admin@headquarter.com",
     password: "123456",
     role: "admin",
   });

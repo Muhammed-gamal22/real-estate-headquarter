@@ -46,7 +46,6 @@ export interface companyStatus{
     value:string;
 }
 export interface CompanyPackage{
-    id:number;
     label:string ;
     value:string;
 }
