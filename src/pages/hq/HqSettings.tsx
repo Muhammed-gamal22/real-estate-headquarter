@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useHq } from "@/contexts/HqContext";
+// import { useHq } from "@/contexts/HqContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,14 +9,15 @@ import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 
 const HqSettings = () => {
-  const { settings, updateSettings } = useHq();
-  const [form, setForm] = useState(settings);
+  // const { settings, updateSettings } = useHq();
+  // const [form, setForm] = useState(settings);
 
-  const save = () => { updateSettings(form); toast.success("تم حفظ الإعدادات"); };
+  // const save = () => { updateSettings(form); toast.success("تم حفظ الإعدادات"); };
 
   return (
     <>
-    <HeaderCard title="إعدادات المنصة" subtitle="التحكم العام فى منصة SaaS" action={
+    <div>adasdasd</div>
+    {/* <HeaderCard title="إعدادات المنصة" subtitle="التحكم العام فى منصة SaaS" action={
       <Button onClick={save} className="gap-2"><Save className="w-4 h-4" />حفظ</Button>
     }/>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -66,7 +67,7 @@ const HqSettings = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </>
   );
 };
