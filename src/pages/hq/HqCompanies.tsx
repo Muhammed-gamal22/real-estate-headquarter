@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Building2, Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Building2, Edit, Loader, Plus, Power, PowerOff, Search, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import NewCompany from "@/modals/NewCompany";
@@ -199,6 +199,9 @@ const columns: ColumnDef<any>[] = [
         }} 
         className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center">
           <Trash2 className="w-4 h-4" />
+        </button>
+        <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+           <Users className="w-4 h-4" />
         </button>
 
       </div>
