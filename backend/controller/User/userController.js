@@ -93,3 +93,21 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
     //     message: "Password reset successfully"
     // });
 });
+
+exports.headQuarterLogin = catchAsync(async (req, res, next) => {
+    const { id , role  } = req.body;
+    if (role !== "super-admin") {
+        return next(new AppError("You do not have permission to perform this action", 403));
+    }
+const token = jwt.sign({ 
+    id ,
+    role: "headquarter" 
+}, process.env.JWT_HEAD_QUARTER_SECRET, {
+  expiresIn: process.env.JWT_HEAD_QUARTER_EXPIRES_IN
+});
+  res.status(200).json({
+    status: "success",
+    token: token
+  });
+});
+

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Building2, Edit, Loader, Plus, Power, PowerOff, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import HeaderCard from "@/components/HeaderCard";
 import NewCompany from "@/modals/NewCompany";
@@ -102,7 +102,9 @@ const columns: ColumnDef<any>[] = [
         <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.trim().charAt(0)}</div>
       <div className="flex flex-col gap-2">
         <p className="font-medium">{row.original.name}</p>
-        <p className="text-xs text-muted-foreground">{row.original.commercial_register}</p>
+        <p className="text-xs text-muted-foreground">
+        {row.original.commercial_register}
+        </p>
       </div>
       </div>
     ),
@@ -167,7 +169,11 @@ const columns: ColumnDef<any>[] = [
     header: "إجراء",
     cell: ({ row }) => (
       <div className="flex gap-2">
+          <button title="دخول الداشبورد" onClick={()=>{}} 
+          className="w-8 h-8 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center">
+            <ArrowLeft className="w-4 h-4" /></button>
          <button title="تفعيل/إيقاف" onClick={()=>{
+          console.log(row.original?.id)
           updateCompanyStatus({
             id: row.original.id,
             body: {
