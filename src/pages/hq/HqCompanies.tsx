@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useRouteError } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,8 +45,8 @@ type User = {
 //   renewalDate: new Date().toISOString().slice(0, 10),
 // };
 const HqCompanies = () => {
-  const {openModal,} = useModalStore()
-
+  const {openModal} = useModalStore()
+  const navigate = useNavigate()
  
 
 const packageStyles = {
@@ -169,7 +169,9 @@ const columns: ColumnDef<any>[] = [
     header: "إجراء",
     cell: ({ row }) => (
       <div className="flex gap-2">
-          <button title="دخول الداشبورد" onClick={()=>{}} 
+          <button title="دخول الداشبورد" onClick={()=>{
+
+          }} 
           className="w-8 h-8 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center">
             <ArrowLeft className="w-4 h-4" /></button>
          <button title="تفعيل/إيقاف" onClick={()=>{
@@ -200,7 +202,10 @@ const columns: ColumnDef<any>[] = [
         className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center">
           <Trash2 className="w-4 h-4" />
         </button>
-        <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
+        <button onClick={() => {
+          const id = row.original.id
+          navigate(`/hq/companies/users/${id}`)
+        }} title="إدارة المستخدمين" className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
            <Users className="w-4 h-4" />
         </button>
 

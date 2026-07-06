@@ -27,7 +27,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { setToken } = useTokenStore();
   const { mutate ,isPending} = useMutation({
-    mutationFn: async (data: LoginForm) => postData("/users/login", data),
+    mutationFn: async (data: LoginForm) => postData("/headquarters/login", data),
     onSuccess: (response) => {
       localStorage.setItem("token", response.token);
        if(response.token){

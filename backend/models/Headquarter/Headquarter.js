@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 
-const userSchema = new mongoose.Schema({
+const headquarterSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true
@@ -31,14 +31,14 @@ const userSchema = new mongoose.Schema({
     passwordResetToken: String,
     passwordResetExpires: Date
 });
-userSchema.pre("save", async function() {
+headquarterSchema.pre("save", async function() {
     if (!this.isModified("password")) return;
     this.password = await bcrypt.hash(this.password, 12);
 });
-userSchema.methods.comparePassword = async function(candidatePassword, userPassword) {
+headquarterSchema.methods.comparePassword = async function(candidatePassword, userPassword) {
     return await bcrypt.compare(candidatePassword, userPassword);
 };
-userSchema.methods.createPasswordResetToken = function() {
+headquarterSchema.methods.createPasswordResetToken = function() {
      const resetToken = crypto.randomBytes(32).toString('hex');
      this.passwordResetToken  = crypto.createHash("sha256").update(resetToken).digest("hex"); 
      this.passwordResetExpires = Date.now() + 10 * 60 * 1000; 
@@ -46,5 +46,5 @@ userSchema.methods.createPasswordResetToken = function() {
 
 };
 
-const User = mongoose.model("User", userSchema);
-module.exports = User;
+const Headquarter = mongoose.model("Headquarter", headquarterSchema);
+module.exports = Headquarter;

@@ -17,6 +17,7 @@ import PackagesDataLayout from "./Layouts/PackagesDataLayout";
 import Login from "./pages/auth/login";
 import { useState } from "react";
 import { useTokenStore } from "./store/services/token-store";
+import HqUsers from "./pages/hq/HqUsers";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,9 @@ const App = () => {
                     <PackagesDataLayout>
                       <HqCompanies /> 
                     </PackagesDataLayout>
+                  } />
+                  <Route path="companies/users/:id" element={
+                     <HqUsers/>
                   } />
                   <Route path="billing" element={<PackagesDataLayout><HqBilling /></PackagesDataLayout>} />
                   <Route path="plans" element={<HqPlans />} />

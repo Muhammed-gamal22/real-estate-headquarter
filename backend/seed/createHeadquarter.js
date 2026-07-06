@@ -4,12 +4,12 @@ dns.setDefaultResultOrder("ipv4first");
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 dotenv.config({ path: "./config.env" });
 const connectDB = require("../utils/db");
-const User = require("../models/User/User");
+const Headquarter  = require("../models/Headquarter/Headquarter");
 
 async function createHeadquarter() {
   await connectDB();
 
-  const exists = await User.findOne({
+  const exists = await Headquarter.findOne({
     email: "admin@headquarter.com",
   });
 
@@ -18,11 +18,11 @@ async function createHeadquarter() {
     process.exit();
   }
 
-  await User.create({
+  await Headquarter.create({
     name: "Headquarter Admin",
     email: "admin@headquarter.com",
     password: "123456",
-    role: "admin",
+    role: "super-admin",
   });
 
   console.log("Headquarter created successfully");
