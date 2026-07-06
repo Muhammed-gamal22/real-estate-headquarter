@@ -6,8 +6,8 @@ const globalAppError =  require("./controller/errorController")
 const packagesRouter = require("./routes/Packages/packagesRouter")
 const announcementsRouter = require("./routes/Announcements/announcementRouter")
 const staticsRouter = require("./routes/Statics/staticsRouter")
-const userRouter = require("./routes/Users/userRouter")
-const { protect } = require("./controller/User/userController")
+const userRouter = require("./routes/Headquarter/hqRouter")
+const { protect } = require("./controller/Headquarter/headquarterController")
 
 const app = express();
 const cors = require("cors");
@@ -19,7 +19,7 @@ app.use(cors());
 //       credentials: true,
 //     })
 //   );
-app.use("/users",userRouter)
+app.use("/headquarters",userRouter)
 app.use("/invoices",protect,invoiceRouter)
 app.use("/announcements",protect,announcementsRouter)
 app.use("/companies",protect,companyRouter);

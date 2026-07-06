@@ -1,6 +1,9 @@
 const Company = require('../../models/Companies/Company');
+const CompanyUser = require('../../models/Companies/CompanyUser');
 const Package = require('../../models/Packages/Package');
+const jwt = require("jsonwebtoken");
 const catchAsync = require('../../utils/catchAsync');
+const AppError = require('../../utils/appError');
  exports.addCompany = catchAsync(async (req,res)=>{
     const company = await Company.create(req.body);
        res.status(201).json({
@@ -139,4 +142,50 @@ exports.getCompanyPackages = catchAsync(async (req,res)=>{
         packages
     }
    })
+})
+
+exports.createUser = catchAsync(async(req,res,next)=>{
+  const {user_email,user_password,company_id} = req.body
+  const exists = await CompanyUser.findOne({
+    user_email,
+    company_id
+  });
+
+  if (exists) {
+     return next(new AppError("Headquarter already exists",409))
+  }
+
+  if (!user_email || !user_password ) {
+      return next(new AppError("Please provide email and password", 400));
+   }
+   const companyUser = await CompanyUser.create(req.body)
+   res.status(200).json({
+    status: "success",
+    companyUser
+});
+    // const { email, password ,company_id } = req.body;
+    // console.log(company_id ,req.user._id)
+
+    // const companyUser = await CompanyUser.findOne({ email: email, company:company_id  }).select("+password");
+    
+    // if(!companyUser || !(await companyUser.comparePassword(password,companyUser.password))) {
+    //     return next(new AppError("Invalid email or password", 401));
+    // }
+    //  const token = jwt.sign({ id: companyUser._id }, 
+    //     process.env.JWT_SECRET, {
+    //     expiresIn: process.env.JWT_EXPIRES_IN
+    // });
+    // res.status(200).json({
+    //     status: "success",
+    //     token,
+    //     companyUser
+    // });
+})
+
+exports.getUsers = catchAsync(async(req,res,next)=>{
+  const users = await CompanyUser.find();
+    res.status(200).json({
+    status: "success",
+    users
+});
 })

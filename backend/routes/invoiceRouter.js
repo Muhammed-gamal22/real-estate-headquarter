@@ -2,7 +2,7 @@ const app = require("../app")
 const express = require('express');
 const { addInvoice,getInvoices ,getInvoice,updateInvoiceStatus,getInvoiceStatics,deleteInvoice
     ,getCompanies,getInvoiceStatus} = require("../controller/SubscriptionsAndInvoices/InvoiceController");
-const { restrictTo,protect } = require("../controller/User/userController");
+const { restrictTo,protect } = require("../controller/Headquarter/headquarterController");
 const router = express.Router()
 router.route("/").post(protect,addInvoice).get(protect,getInvoices)
 router.route("/get-companies").get(protect,getCompanies)
