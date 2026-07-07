@@ -183,7 +183,7 @@ exports.createUser = catchAsync(async(req,res,next)=>{
 })
 
 exports.getUsers = catchAsync(async(req,res,next)=>{
-  const users = await CompanyUser.find();
+  const users = await CompanyUser.find({company_id: req.params.id});
     res.status(200).json({
     status: "success",
     users

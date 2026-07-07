@@ -6,23 +6,33 @@ import CustomTable from '@/customs/CustomTable';
 import { Avatar, AvatarFallback } from '@radix-ui/react-avatar';
 import { ColumnDef } from '@tanstack/react-table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
+import { useQuery } from '@tanstack/react-query';
+import { getData } from '@/services/services';
+import { useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+
+const HqUsers = () => {
+const [pageIndex,setPageIndex] = useState(0)
+const params = useParams()
+const queryClient = useQueryClient()
+const {data:resData} = useQuery({
+  staleTime: 0,
+  gcTime: 0,
+  queryKey: ['hq-users'],
+  queryFn: () =>getData(`companies/${params.id}/users`)}
+)
+const users = resData?.users || []
 const columns: ColumnDef<any>[] = [
   {
     accessorKey: "user",
     header: "المستخدم",
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
-        <Avatar className="h-11 w-11">
-          {/* <AvatarImage src={row.original.avatar} /> */}
-          <AvatarFallback>
-            {row.original.name?.charAt(0)}
-          </AvatarFallback>
-        </Avatar>
-
+        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.user_name.trim().charAt(0)}</div>
         <div>
-          <p className="font-medium">muhammed gamal</p>
+          <p className="font-medium">{row.original.user_name}</p>
           <p className="text-xs text-muted-foreground">
-            dsfsfsdfdsf
+            {row.original.user_role}
           </p>
         </div>
       </div>
@@ -33,7 +43,7 @@ const columns: ColumnDef<any>[] = [
     accessorKey: "email",
     header: "البريد الإلكتروني",
     cell: ({ row }) => (
-      <span className="text-sm">mido@gmail.com</span>
+      <span className="text-sm">{row.original.user_email}</span>
     ),
   },
 
@@ -60,10 +70,10 @@ const columns: ColumnDef<any>[] = [
       return (
         <span
           className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${
-            roleStyles[row.original.role]
+            roleStyles[row.original.user_role]
           }`}
         >
-         dfsfdsfdsf
+         {row.original.user_role}
         </span>
       );
     },
@@ -144,8 +154,6 @@ const columns: ColumnDef<any>[] = [
     ),
   },
 ];
-const HqUsers = () => {
-const [pageIndex,setPageIndex] = useState(0)
   return (
     <div>
       <HeaderCard title="إدارة المستخدمين" 
@@ -157,7 +165,7 @@ const [pageIndex,setPageIndex] = useState(0)
     <div className="overflow-x-auto">
     <CustomTable 
     columns={columns} 
-    data={[]} 
+    data={users} 
     onPageChange={(page)=>{
      setPageIndex(page)
      }} 

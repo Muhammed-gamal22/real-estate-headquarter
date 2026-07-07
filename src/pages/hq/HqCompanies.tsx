@@ -47,8 +47,6 @@ type User = {
 const HqCompanies = () => {
   const {openModal} = useModalStore()
   const navigate = useNavigate()
- 
-
 const packageStyles = {
   "أساسى": "bg-muted text-foreground border-border",
   "إحترافى": "bg-info/10 text-info border-info/20",
@@ -99,7 +97,7 @@ const columns: ColumnDef<any>[] = [
     header: "الشركة",
     cell: ({ row }) => (
       <div className="flex gap-4">
-        <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.trim().charAt(0)}</div>
+      <div className="w-9 h-9 rounded-lg stat-gradient-blue flex items-center justify-center text-primary-foreground font-bold">{row.original.name.trim().charAt(0)}</div>
       <div className="flex flex-col gap-2">
         <p className="font-medium">{row.original.name}</p>
         <p className="text-xs text-muted-foreground">
@@ -205,6 +203,7 @@ const columns: ColumnDef<any>[] = [
         <button onClick={() => {
           const id = row.original.id
           navigate(`/hq/companies/users/${id}`)
+          queryClient.invalidateQueries({queryKey:["hq-users"]})
         }} title="إدارة المستخدمين" className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground">
            <Users className="w-4 h-4" />
         </button>
