@@ -3,6 +3,7 @@ const Headquarter = require("../../models/Headquarter/Headquarter");
 const jwt = require("jsonwebtoken");
 const AppError = require("../../utils/appError");
 const sendEmail = require("../../utils/email");
+const CompanyUser = require("../../models/Companies/CompanyUser");
 exports.login = catchAsync(async (req, res,next) => {
     const { email, password } = req.body;
      const headquarter = await Headquarter.findOne({ email: req.body.email }).
@@ -41,6 +42,10 @@ exports.protect = catchAsync(async (req, res, next) => {
     req.headquarter = currentHeadquarter;
     next();
 });
+
+
+
+
 exports.restrictTo = (...roles) => {
     return (req, res, next) => {
         if (!roles.includes(req.user.role)) {
@@ -89,20 +94,45 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
     // });
 });
 
-exports.headQuarterLogin = catchAsync(async (req, res, next) => {
-    const { id } = req.body;
-    if (req.headquarter.role !== "super-admin") {
-      return next(new AppError("Unauthorized", 403));
-    }
+exports.companyUserLogin = catchAsync(async (req, res, next) => {
+    const {company_id} = req.body;
+     const companyUser = await CompanyUser.findOne({
+        company_id:company_id
+     })
+     
+
+     if(!companyUser){
+        return next(new AppError("Unauthorized", 401));
+     }
+     const {_id,user_role} = companyUser;
     const token = jwt.sign({ 
-    id ,
-    role: "headquarter" 
-  },process.env.JWT_HEAD_QUARTER_SECRET,{
-    expiresIn: process.env.JWT_HEAD_QUARTER_EXPIRES_IN
+    id : _id,
+    company_id:company_id,
+    role: user_role ,
+  },process.env.USER_COMPANY_JWT_SECRET,{
+    expiresIn: process.env.USER_COMPANY_JWT_EXPIRES_IN 
   });
   res.status(200).json({
     status: "success",
     token: token,
+    companyUser
   });
 });
 
+
+// exports.protectCompanyUserLogin = catchAsync(async(req,res,next)=>{
+//     let token;
+//     if(req.headers.authorization && req.headers.authorization.startsWith("Bearer")){
+//         token = req.headers.authorization.split(" ")[1];
+//     }
+//     if(!token){
+//         return next(new AppError("Unauthorized access to protect route", 401));
+//     }
+//     const decoded = jwt.verify(token,process.env.USER_COMPANY_JWT_SECRET);
+//     const companyUser = await CompanyUser.findById(decoded.id);
+//     if(!companyUser){
+//         return next(new AppError("The user belonging to this token does no longer exist.", 401));
+//     }
+//     req.companyUser = companyUser;
+//     next();
+// }) 

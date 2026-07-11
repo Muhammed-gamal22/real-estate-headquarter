@@ -4,8 +4,15 @@ const Package = require('../../models/Packages/Package');
 const jwt = require("jsonwebtoken");
 const catchAsync = require('../../utils/catchAsync');
 const AppError = require('../../utils/appError');
+const crypto = require('crypto');
  exports.addCompany = catchAsync(async (req,res)=>{
     const company = await Company.create(req.body);
+     await CompanyUser.create({
+      user_email: `admin-${company._id}@akary.local`,
+      user_password: "123456",
+      user_name: `${company.name} Owner`,
+      company_id: company._id
+     })
        res.status(201).json({
         data:{
             company

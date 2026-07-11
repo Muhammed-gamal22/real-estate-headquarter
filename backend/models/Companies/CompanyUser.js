@@ -28,17 +28,8 @@ const CompanyUserSchema = new mongoose.Schema({
         },
         user_role:{
             type:String,
-            required:[true,"role is required"]
-        },
-        user_status: {
-        type: String,
-        enum: ["active", "inactive", "pending"],
-        default: "pending",
-        required: true,
-        },
-        user_last_login: {
-        type: Date,
-        default: null,
+            required:[true,"role is required"],
+            default:"owner"
         }
     });
 

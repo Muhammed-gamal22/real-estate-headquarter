@@ -13,7 +13,7 @@ import useModalStore from "@/store/modal-store";
 import CustomTable from "@/customs/CustomTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteData, getData, patchData } from "@/services/services";
+import { deleteData, getData, patchData, postData } from "@/services/services";
 import { useCompanyStatusStore } from "@/store/services/company-status-store";
 import { useCompanyPackageStore } from "@/store/services/company-package-store";
 import EmptyBox from "@/customs/EmptyBox";
@@ -91,6 +91,15 @@ const packageStyles = {
       queryClient.invalidateQueries({queryKey:["companies"]})
     }
   })
+  const {mutate:loginAsUser} = useMutation({
+    mutationFn:(company_id:string)=>postData("/headquarters/headquarter-login",{
+      company_id
+    }),
+    onSuccess:(response)=>{
+      window.location.href = `http://localhost:8081/login/${response.companyUser?.company_id}?token=${response.token}`;
+      // window.location.href = `http://localhost:8081/`;
+    }
+  }) 
 const columns: ColumnDef<any>[] = [
   {
     accessorKey: "name",
@@ -167,15 +176,17 @@ const columns: ColumnDef<any>[] = [
     header: "إجراء",
     cell: ({ row }) => (
       <div className="flex gap-2">
-          <button title="دخول الداشبورد" onClick={()=>{
-
+          <button title="دخول الداشبورد" onClick={async()=>{
+            await loginAsUser(row.original?.id)
           }} 
           className="w-8 h-8 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center">
-            <ArrowLeft className="w-4 h-4" /></button>
-         <button title="تفعيل/إيقاف" onClick={()=>{
-          console.log(row.original?.id)
+            <ArrowLeft className="w-4 h-4" />
+            </button>
+         <button 
+          title="تفعيل/إيقاف"
+          onClick={()=>{
           updateCompanyStatus({
-            id: row.original.id,
+            id: row.original._id,
             body: {
               status: row.original.status === "1" ? "3" : "1"
             }

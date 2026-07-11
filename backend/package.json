@@ -9,7 +9,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon server.js",
-    "seed": "node seed/createHeadquarter.js"
+    "seed": "node seed/createHeadquarter.js",
+    "admin": "node seed/createAdmin.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
