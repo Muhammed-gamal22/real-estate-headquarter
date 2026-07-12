@@ -34,8 +34,8 @@ const CompanyUserSchema = new mongoose.Schema({
     });
 
     CompanyUserSchema.pre("save", async function() {
-        if (!this.isModified("password")) return;
-        this.password = await bcrypt.hash(this.password, 12);
+        if (!this.isModified("user_password")) return;
+        this.user_password = await bcrypt.hash(this.user_password, 12);
     });
   CompanyUserSchema.methods.comparePassword = async function(candidatePassword, userPassword) {
       return await bcrypt.compare(candidatePassword, userPassword);
