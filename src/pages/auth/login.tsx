@@ -12,11 +12,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMutation } from "@tanstack/react-query";
 import { postData } from "@/services/services";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTokenStore } from "@/store/services/token-store";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { ErrorResponse } from "@/types";
+import { useEffect } from "react";
 
 type LoginForm = {
   email: string;
@@ -26,6 +27,8 @@ type LoginForm = {
 export default function Login() {
   const navigate = useNavigate();
   const { setToken } = useTokenStore();
+
+
   const { mutate ,isPending} = useMutation({
     mutationFn: async (data: LoginForm) => postData("/headquarters/login", data),
     onSuccess: (response) => {

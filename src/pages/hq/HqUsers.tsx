@@ -14,7 +14,6 @@ import { useQueryClient } from '@tanstack/react-query';
 const HqUsers = () => {
 const [pageIndex,setPageIndex] = useState(0)
 const params = useParams()
-const queryClient = useQueryClient()
 const {data:resData} = useQuery({
   staleTime: 0,
   gcTime: 0,
