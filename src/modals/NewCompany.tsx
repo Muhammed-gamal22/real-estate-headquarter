@@ -61,6 +61,7 @@ const NewCompany = ({ editing, companyId }: NewCompanyProps) => {
   });
   const onSubmit = async (data: CompanyFormProps) => {
     if (editing) {
+
       await editCompany(data)
     } else {
       await postCompany(data)
