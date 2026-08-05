@@ -28,9 +28,10 @@ const CompanyUserSchema = new mongoose.Schema({
     },
     user_role: {
         type: String,
-        required: [true, "role is required"],
-        default: "owner"
-    }
+        required: [true, "الدور الوظيفي مطلوب"],
+        enum: ["مدير النظام", "مدير مبيعات", "وكيل مبيعات", "محاسب"],
+        default: "مدير النظام",
+    },
 });
 
 CompanyUserSchema.pre("save", async function () {
