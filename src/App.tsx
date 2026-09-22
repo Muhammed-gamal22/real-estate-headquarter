@@ -20,38 +20,38 @@ const queryClient = new QueryClient();
 const App = () => {
   const { token } = useTokenStore();
   const isAuthenticated = !!token;
- 
-  return(
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={isAuthenticated ? <Navigate to="/hq" /> : <Login />} />
-            <Route path="/hq/*" 
-            element={isAuthenticated ? <PagesLayoutWrapper /> : <Navigate to="/" />}>
-                  <Route index element={<HqOverview />} />
-                  <Route path="companies" element={
-                    <PackagesDataLayout>
-                      <HqCompanies /> 
-                    </PackagesDataLayout>
-                  } />
-                  <Route path="companies/users/:id" element={
-                     <HqUsers/>
-                  } />
-                  <Route path="billing" element={<PackagesDataLayout><HqBilling /></PackagesDataLayout>} />
-                  <Route path="plans" element={<HqPlans />} />
-                  {/* <Route path="tickets" element={<HqTickets />} /> */}
-                  <Route path="announcements" element={<HqAnnouncements />} />
-                  {/* <Route path="activity" element={<HqActivity />} /> */}
-                  {/* <Route path="settings" element={<HqSettings />} /> */}
-                  <Route path="*" element={<NotFound />} />
-                </Route>
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-  </QueryClientProvider>
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={isAuthenticated ? <Navigate to="/hq" /> : <Login />} />
+            <Route path="/hq/*"
+              element={isAuthenticated ? <PagesLayoutWrapper /> : <Navigate to="/" />}>
+              <Route index element={<HqOverview />} />
+              <Route path="companies" element={
+                <PackagesDataLayout>
+                  <HqCompanies />
+                </PackagesDataLayout>
+              } />
+              <Route path="companies/users/:id" element={
+                <HqUsers />
+              } />
+              <Route path="billing" element={<PackagesDataLayout><HqBilling /></PackagesDataLayout>} />
+              <Route path="plans" element={<HqPlans />} />
+              {/* <Route path="tickets" element={<HqTickets />} /> */}
+              <Route path="announcements" element={<HqAnnouncements />} />
+              {/* <Route path="activity" element={<HqActivity />} /> */}
+              {/* <Route path="settings" element={<HqSettings />} /> */}
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   )
 }
 
