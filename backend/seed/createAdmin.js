@@ -4,15 +4,14 @@ const dotenv = require("dotenv");
 // dns.setServers(["8.8.8.8", "1.1.1.1"]);
 dotenv.config({ path: "./config.env" });
 const connectDB = require("../utils/db");
-const Admin  = require("../models/Admin");
+const Headquarter = require("../models/Headquarter/Headquarter");
 
 async function createAdmin() {
   await connectDB();
 
-  const exists = await Admin.findOne({
+  const exists = await Headquarter.findOne({
     email: "admin@admin.com",
   });
-
 
   if (exists) {
     console.log("Admin already exists");

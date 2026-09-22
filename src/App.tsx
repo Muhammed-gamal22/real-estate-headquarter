@@ -7,15 +7,11 @@ import HqOverview from "./pages/hq/HqOverview";
 import HqCompanies from "./pages/hq/HqCompanies";
 import HqBilling from "./pages/hq/HqBilling";
 import HqPlans from "./pages/hq/HqPlans";
-import HqTickets from "./pages/hq/HqTickets";
 import HqAnnouncements from "./pages/hq/HqAnnouncements";
-import HqActivity from "./pages/hq/HqActivity";
-import HqSettings from "./pages/hq/HqSettings";
 import NotFound from "./pages/NotFound";
 import PagesLayoutWrapper from "./Layouts/PagesLayoutWrapper";
 import PackagesDataLayout from "./Layouts/PackagesDataLayout";
 import Login from "./pages/auth/login";
-import { useState } from "react";
 import { useTokenStore } from "./store/services/token-store";
 import HqUsers from "./pages/hq/HqUsers";
 
