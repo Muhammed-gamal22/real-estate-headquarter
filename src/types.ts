@@ -11,10 +11,10 @@ export interface PagesLayoutWrapperProps extends HeaderCardProps {
 export interface ModalStoreProps {
     isOpen: boolean;
     isInvoiceModalOpen: boolean;
-    isNewPackageModalOpen:boolean;
-    isEditPackageModalOpen:boolean;
-    isNewAnnouncementModalOpen:boolean;
-    isEditAnnouncementModalOpen:boolean;
+    isNewPackageModalOpen: boolean;
+    isEditPackageModalOpen: boolean;
+    isNewAnnouncementModalOpen: boolean;
+    isEditAnnouncementModalOpen: boolean;
     closeEditPackageModal: () => void;
     closeEditAnnouncementModal: () => void;
     editAnnouncementModal: () => void;
@@ -31,46 +31,50 @@ export interface ModalStoreProps {
 export interface CompanyFormProps {
     name: string;
     email: string;
+    location: {
+        lng: string;
+        lat: string;
+    }
     phone: string;
     address: string;
     package: string;
     status: string;
     renewal_date: string;
-    akar_number:string;
-    client_number:string
-    commercial_register:number
+    akar_number: string;
+    client_number: string
+    commercial_register: number
 }
-export interface companyStatus{
-    id:number;
-    label:string ;
-    value:string;
+export interface companyStatus {
+    id: number;
+    label: string;
+    value: string;
 }
-export interface CompanyPackage{
-    label:string ;
-    value:string;
+export interface CompanyPackage {
+    label: string;
+    value: string;
 }
-export interface Package{
-    _id:string;
-    package_name:string;
-    package_price:number;
-    number_of_users:number;
-    number_of_properties:number;
+export interface Package {
+    _id: string;
+    package_name: string;
+    package_price: number;
+    number_of_users: number;
+    number_of_properties: number;
     features: any[]
-    most_popular:boolean;
+    most_popular: boolean;
 }
 
 export interface Announcement {
-    _id:string;
-    announce_title:string;
-    announce_description:string;
-    announce_target_audience:string;
-    announce_target_audience_name:string;
-    announce_level:string;
-    is_active:boolean;
-    created_at:string;
+    _id: string;
+    announce_title: string;
+    announce_description: string;
+    announce_target_audience: string;
+    announce_target_audience_name: string;
+    announce_level: string;
+    is_active: boolean;
+    created_at: string;
 }
 
 export interface ErrorResponse {
-  status: string;
-  message: string;
+    status: string;
+    message: string;
 }

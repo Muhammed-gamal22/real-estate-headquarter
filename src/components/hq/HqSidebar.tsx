@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Building2, CreditCard, Package, LifeBuoy, Megaphone,
   Activity, Settings, ChevronLeft, Crown, LogOut,
 } from "lucide-react";
-import akar from "/akar.png";
+import akar from "/hero-villa.jpg";
 import { useTokenStore } from "@/store/services/token-store";
 
 const items = [
@@ -63,7 +63,7 @@ const HqSidebar = () => {
           removeToken();
           navigate("/")
           localStorage.clear();
-        
+
         }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-colors">
           <LogOut className="w-5 h-5 shrink-0" />
           {!collapsed && <span>الخروج</span>}

@@ -54,6 +54,10 @@ const NewCompany = ({ editing, companyId }: NewCompanyProps) => {
       package: "أساسى",
       status: "1",
       renewal_date: "",
+      location: {
+        lng: "",
+        lat: ""
+      },
       akar_number: "",
       client_number: "",
       commercial_register: 0
@@ -77,6 +81,10 @@ const NewCompany = ({ editing, companyId }: NewCompanyProps) => {
         package: company?.package || "1",
         status: company?.status || "1",
         renewal_date: company?.renewal_date || "",
+        location: {
+          lng: company?.location?.lng || "",
+          lat: company?.location?.lat || ""
+        },
         akar_number: company?.akar_number || "",
         client_number: company?.client_number || "",
         commercial_register: company?.commercial_register || 0
@@ -90,6 +98,10 @@ const NewCompany = ({ editing, companyId }: NewCompanyProps) => {
         package: "أساسى",
         status: "1",
         renewal_date: "",
+        location: {
+          lng: "",
+          lat: ""
+        },
         akar_number: "",
         client_number: "",
         commercial_register: 0
@@ -128,6 +140,8 @@ const NewCompany = ({ editing, companyId }: NewCompanyProps) => {
           <div className="col-span-2">
             <CustomInput rules={{ required: "العنوان مطلوب" }} placeholder="العنوان" name="address" />
           </div>
+          <CustomInput type="number" rules={{ required: "خط الطول مطلوب" }} placeholder="خط الطول" name="location.lng" />
+          <CustomInput type="number" rules={{ required: "خط العرض مطلوب" }} placeholder="خط العرض" name="location.lat" />
           <CustomInput rules={{ required: "عدد العقارات مطلوب" }} type="number" placeholder="عدد العقارات" name="akar_number" />
           <CustomInput rules={{ required: "عدد العملاء مطلوب" }} type="number" placeholder="عدد العملاء" name="client_number" />
           <div className="flex flex-col gap-4">

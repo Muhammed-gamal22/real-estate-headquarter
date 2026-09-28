@@ -29,18 +29,18 @@ export default function Login() {
   const { setToken } = useTokenStore();
 
 
-  const { mutate ,isPending} = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: async (data: LoginForm) => postData("/headquarters/login", data),
     onSuccess: (response) => {
       localStorage.setItem("token", response.token);
-       if(response.token){
+      if (response.token) {
         setToken(response.token);
         navigate("/hq");
-       }
-      
+      }
+
     },
     onError: (error: AxiosError<ErrorResponse>) => {
-        toast.error(error?.response?.data?.message || error.message);
+      toast.error(error?.response?.data?.message || error.message);
     },
   });
   const {
