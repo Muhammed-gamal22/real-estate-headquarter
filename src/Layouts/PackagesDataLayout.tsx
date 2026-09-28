@@ -4,18 +4,18 @@ import { getData } from '@/services/services'
 import { useCompanyPackageStore } from '@/store/services/company-package-store'
 
 const PackagesDataLayout = ({ children }: { children: React.ReactNode }) => {
-const { setPackageData } = useCompanyPackageStore()
-const { data: packagesRes } = useQuery({
+  const { setPackageData } = useCompanyPackageStore()
+  const { data: packagesRes } = useQuery({
     queryKey: ["packages"],
     queryFn: () => getData("/packages")
-});
-const packages = packagesRes?.data?.packages ?? [];
+  });
+  const packages = packagesRes?.data?.packages ?? [];
 
-    useEffect(()=>{
-if(packages.length  > 0) {
-  setPackageData(packages)
-  }
-},[packages])
+  useEffect(() => {
+    if (packages.length > 0) {
+      setPackageData(packages)
+    }
+  }, [packages])
   return <div>
     {children}
   </div>
