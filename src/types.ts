@@ -57,8 +57,8 @@ export interface Package {
     _id: string;
     package_name: string;
     package_price: number;
-    number_of_users: number;
-    number_of_properties: number;
+    number_of_users: string;
+    number_of_properties: string;
     features: any[]
     most_popular: boolean;
 }

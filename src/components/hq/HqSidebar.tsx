@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Building2, CreditCard, Package, LifeBuoy, Megaphone,
-  Activity, Settings, ChevronLeft, Crown, LogOut,
+  ChevronLeft, LogOut,
+  MessageCircle
 } from "lucide-react";
 import akar from "/hero-villa.jpg";
 import { useTokenStore } from "@/store/services/token-store";
@@ -12,8 +13,9 @@ const items = [
   { icon: Building2, label: "الشركات", path: "/companies" },
   { icon: CreditCard, label: "الاشتراكات والفواتير", path: "/billing" },
   { icon: Package, label: "إدارة الباقات", path: "/plans" },
-  // { icon: LifeBuoy, label: "الدعم الفنى", path: "/tickets" },
+  { icon: LifeBuoy, label: "الدعم الفنى", path: "/tickets" },
   { icon: Megaphone, label: "الإعلانات", path: "/announcements" },
+  { icon: MessageCircle, label: "الرسائل", path: "/messages" },
   // { icon: Activity, label: "سجل النشاط", path: "/activity" },
   // { icon: Settings, label: "إعدادات المنصة", path: "/settings" },
 ];
